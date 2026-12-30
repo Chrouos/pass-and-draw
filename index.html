@@ -38,7 +38,7 @@ h1,h2,b,.big{font-weight:900}h1{font-size:64px;line-height:1.05}h2{font-size:28p
 .av.on .f{box-shadow:0 0 0 3px var(--bg),0 0 0 7px var(--yellow)}.grid .av{gap:9px}.av.off{opacity:.35}
 .av em{white-space:nowrap;position:absolute;right:-6px;top:-7px;min-width:25px;height:25px;padding:0 6px;border-radius:13px;background:var(--red);color:#fff;font-style:normal;font-size:14px;line-height:25px;text-align:center}
 .av em.ok{background:var(--green);color:var(--ink)}
-.strip{display:flex;gap:12px;overflow-x:auto;padding:9px 18px 8px;--s:38px;scrollbar-width:none}.strip .av{font-size:12px;flex:none}.strip .av>span:not(.f){max-width:54px}
+.strip{display:flex;gap:12px;overflow-x:auto;padding:9px 18px 8px;--s:38px;scrollbar-width:none}.strip .av{font-size:12px;flex:none}.strip .av>span:not(.f){max-width:66px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:20px 8px;--s:64px;justify-items:center}
 /* 首頁 */
 .logo{position:relative;padding:22px 0 0}.logo:before{content:"";position:absolute;left:-18px;right:-18px;top:0;height:18px;background:linear-gradient(var(--orange) 0 33%,var(--green) 33% 66%,var(--red) 66%)}
@@ -89,13 +89,13 @@ input{width:100%;height:58px;padding:0 18px;border-radius:18px;border:2px solid 
 .list li{display:flex;align-items:center;gap:12px;padding:9px 16px 9px 10px;border-radius:18px;background:#0000003d;font-weight:900;font-size:18px;--s:38px}.list .f{box-shadow:0 0 0 3px var(--ink)}.list li>span:not(.av){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list li>b{white-space:nowrap}.list li.hit{background:var(--red);color:#fff}
 .list .av>span:not(.f){display:none}
 
-#app.play .body .strip{background:none;color:inherit}
+#app.play .body .strip{background:none;color:inherit;--s:44px;flex:none}#app .body .strip .av{min-width:52px}
 /* 矮螢幕：倒數中的關卡不能要人捲動 */
-@media(max-height:700px){.body{gap:10px;padding-top:8px}#app.play .body{padding-top:10px}.strip{--s:30px;padding-top:7px}.foot{gap:8px;padding-top:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.btn{min-height:54px}.btn.alt{min-height:46px}.say{font-size:30px}.play .pop>.av{--s:60px}.dial{font-size:68px}.hold{min-height:92px;font-size:19px}.duel{min-height:240px}.side{min-height:90px;font-size:27px}.grid{--s:52px;gap:12px 8px}.table{min-height:96px;padding:12px}.num{width:60px;height:82px;font-size:28px}.talk{min-height:210px;padding:16px;gap:10px}.talk .say{font-size:28px}.track{height:84px}.lamp{min-height:200px}.can{aspect-ratio:3/3.6}}
+@media(max-height:700px){.body{gap:10px;padding-top:8px}#app.play .body{padding-top:10px}.strip{--s:30px;padding-top:7px}.foot{gap:8px;padding-top:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.btn{min-height:54px}.btn.alt{min-height:46px}.say{font-size:30px}.play .pop>.av{--s:60px}.dial{font-size:68px}.hold{min-height:92px;font-size:19px}.duel{min-height:240px}.side{min-height:112px;font-size:24px;padding:8px 12px;gap:6px}.side div{--s:36px}.grid{--s:52px;gap:12px 8px}.table{min-height:96px;padding:12px}.num{width:60px;height:82px;font-size:28px}.talk{min-height:210px;padding:16px;gap:10px}.talk .say{font-size:28px}.track{height:84px}.lamp{min-height:200px}.can{aspect-ratio:3/3.6}}
 @media(max-height:700px){.duel.quick{min-height:130px!important}}
 .fresh .in,.fresh .body{animation:up .18s ease-out both}
 .net{position:absolute;left:18px;right:18px;top:calc(64px + env(safe-area-inset-top));z-index:3;padding:8px 14px;border-radius:12px;background:var(--red);font-size:15px;font-weight:900;text-align:center}
-.toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:var(--text);color:var(--ink);padding:12px 18px;border-radius:16px;font-weight:900;font-size:16px;transition:.25s var(--ease);pointer-events:none;width:max-content;max-width:88vw;z-index:20}.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-30px);opacity:0;background:var(--text);color:var(--ink);padding:12px 18px;border-radius:16px;font-weight:900;font-size:16px;transition:.25s var(--ease);pointer-events:none;width:max-content;max-width:88vw;z-index:20}.toast.on{opacity:1;transform:translate(-50%,0)}
 dialog{width:min(100vw,480px);max-width:none;max-height:88dvh;margin:auto auto 0;border:0;border-radius:30px 30px 0 0;background:var(--panel);color:var(--text);padding:22px 18px calc(22px + env(safe-area-inset-bottom));overflow-y:auto}dialog[open]{animation:up .15s ease-out}dialog::backdrop{background:#000a}dialog,.body{scrollbar-width:none}dialog::-webkit-scrollbar,.body::-webkit-scrollbar{display:none}
 dialog .col{display:flex;flex-direction:column;gap:12px}
 .two{display:flex;gap:10px}.two>*{flex:1;min-width:0}
@@ -352,7 +352,7 @@ const pickMe=()=>solo()?`<div class="strip" style="padding-left:0">${S.cast.map(
 const GAME={
  cans(){const g=S.g,b=bombs(S),left=b.filter(i=>g.open[i]===undefined).length,n=cur(S),my=n===me();
   return[`<div class="mid"><p class="mute big">還有 ${left} 罐會爆</p><p class="say">${g.over?'全部爆完了！':my?'輪到你，開一罐':`${esc(n)} 正在選`}</p></div><div class="cans">${Array.from({length:12},(_,i)=>{const o=g.open[i];return o!==undefined?`<button class="can open ${b.includes(i)?'boom':''}" disabled>${b.includes(i)?'爆！<br>':''}${esc(o)}</button>`:`<button class="can" style="--k:${['#1b9e63','#d8433f','#2a6fd6','#e08a1c'][i%4]}" data-act="can" data-v="${i}" ${my&&!g.over?'':'disabled'} aria-label="第 ${i+1} 罐">${i+1}</button>`}).join('')}</div>`,g.over?btn('看誰要喝','finish'):'']},
- vote(){const a=answers(),d=ready(a),m=d?missOf(S,a):[],x=me();return[`${whoHas()}<p class="say in">誰${nth(S,VOTE,S.round)}？</p><div class="grid">${S.cast.map((n,i)=>av(n,{act:d?'':'ans',v:JSON.stringify(n),on:!d&&a[x]===n,sad:m.includes(n),off:d&&!m.includes(n),badge:d?(Object.values(a).filter(q=>q===n).length||''):'',cls:'pop',i})).join('')}</div>${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
+ vote(){const a=answers(),d=ready(a),m=d?missOf(S,a):[],x=me();return[`${whoHas()}<p class="say in">誰${nth(S,VOTE,S.round).replace(/^(?=\d)/,' ')}？</p><div class="grid">${S.cast.map((n,i)=>av(n,{act:d?'':'ans',v:JSON.stringify(n),on:!d&&a[x]===n,sad:m.includes(n),off:d&&!m.includes(n),badge:d?(Object.values(a).filter(q=>q===n).length||''):'',cls:'pop',i})).join('')}</div>${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
  same(){const a=answers(),d=ready(a),m=d?missOf(S,a):[],q=nth(S,SAME,S.round).split('：'),o=q.pop().split('／');return[`${whoHas()}<p class="mid big" style="font-size:24px">${esc(q[0]||'選一個')}</p>${duel(a,m,d,o[0],o[1],'a','b')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
  bw(){const a=answers(),d=ready(a),m=d?missOf(S,a):[];return[`${whoHas()}${duel(a,m,d,'黑','白','k','w')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
  ban(){return[`${pickMe()}${topic()}${secret('大家的禁語，你自己的看不到')}${faces('caught')}${undo()}`,arrive()]},
@@ -409,7 +409,7 @@ const soon=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;paint()})}
 function paint(){
  if(hold||run||lamp||lampAt){dirty=true;return}dirty=false;
  const view=L.mode==='home'?'home':S.view==='lobby'?(solo()?'setup':'lobby'):S.view,key=[L.mode,view,S.stop].join('|');
- const fresh=key!==sig;
+ const fresh=key!==sig;if(fresh&&sig)$('#toast').classList.remove('on');
  if(!fresh&&(view==='home'))return;
  const w=document.activeElement?.id;
  sig=key;const T=TYPES[typeAt(S)];app.style.setProperty('--c',view==='home'||view==='lobby'||view==='setup'||view==='end'?'#ff8126':T.c);
