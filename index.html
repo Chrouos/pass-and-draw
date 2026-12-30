@@ -56,18 +56,12 @@ input{width:100%;height:58px;padding:0 18px;border-radius:18px;border:2px solid 
 .sheet{background:var(--c);color:var(--ink);border-radius:30px 30px 0 0;padding:20px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .sheet h2{font-size:38px;line-height:1.15}.sheet ol{padding:0;list-style:none;font-weight:900;display:flex;flex-direction:column;gap:4px}
 .sheet .btn{background:var(--ink);color:#fff;box-shadow:0 6px 0 #00000055}.wc{padding:7px 14px;border-radius:12px;background:#0e4a33;color:#a6f5cf;font-size:15px;font-weight:900}
-.huge{font-size:46px}.big2{--s:84px}#app .grid.big2{--s:84px;margin-top:18px}.side .f{box-shadow:0 0 0 3px var(--ink)}
+.huge{font-size:46px}.big2{--s:84px}#app .grid.big2{--s:84px;margin-top:18px}
 .undo{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:#ffffff14;text-align:left;width:100%}.undo span{flex:1;font-weight:900}.undo b{color:var(--yellow)}
 .chat{width:100%;padding:16px 18px;border-radius:22px;background:var(--text);color:var(--ink);text-align:left;position:relative}.chat small{font-weight:900;font-size:14px;opacity:.65}.chat b{display:block;font-size:22px;line-height:1.35;text-wrap:balance}.chat i{position:absolute;right:16px;top:14px;font-style:normal;font-weight:900;font-size:14px;text-decoration:underline}
 .tog{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 6px;font-weight:900;font-size:18px}.tog i{width:54px;height:32px;border-radius:16px;background:#ffffff2b;position:relative;transition:background .15s}.tog i:after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:12px;background:#fff;transition:transform .15s}.tog[aria-pressed=true] i{background:var(--green)}.tog[aria-pressed=true] i:after{transform:translateX(22px)}
 .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}dialog .col:has(.pick){gap:7px}.trio{display:grid;grid-template-columns:repeat(3,1fr);--s:64px}.role{color:var(--c);line-height:1.3;margin-top:4px}.ph{display:flex;align-items:center;justify-content:space-between;font-size:18px}.ph button{min-height:44px;padding:0 16px;border-radius:14px;background:#ffffff1c;font-weight:900;font-size:16px}.swap{font-size:20px}.pick .used{background:#ffffff12;color:#8a94b8}.pick .used:after{content:" ✓"}.pick .now{box-shadow:0 0 0 3px var(--panel),0 0 0 6px #fff}.pick button{min-height:46px;border-radius:16px;background:var(--c);color:var(--ink);font-weight:900;font-size:16px}
 /* 選邊站 */
-.duel{flex:1;display:flex;flex-direction:column;gap:12px;min-height:330px;position:relative}
-.side{flex:1 1 0;min-height:112px;border-radius:28px;font-size:32px;font-weight:900;line-height:1.25;color:var(--ink);padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:flex-grow .7s var(--ease),transform .15s,opacity .3s}
-.side.a{background:#ff8f3d}.side.b{background:#5cc8ff}.side.k{background:#05070f;color:#fff;border:3px solid #fff}.side.w{background:#fff6e0}
-.side:active{transform:scale(.98)}.side.dim{opacity:.35}.side.sel{box-shadow:inset 0 0 0 7px var(--yellow)}
-.side div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;--s:42px}.side .av{font-size:13px}
-.vs{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900;font-size:20px;line-height:56px;text-align:center;z-index:1;pointer-events:none}
 /* 罐子 */
 .cans{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .can{aspect-ratio:3/4.4;border-radius:14px 14px 18px 18px;background:linear-gradient(90deg,#0003,transparent 30% 70%,#0004),var(--k);position:relative;font-weight:900;font-size:26px;color:#fff;transition:transform .2s}
@@ -91,8 +85,7 @@ input{width:100%;height:58px;padding:0 18px;border-radius:18px;border:2px solid 
 
 #app.play .body .strip{background:none;color:inherit;--s:44px;flex:none}#app .body .strip .av{min-width:52px}
 /* 矮螢幕：倒數中的關卡不能要人捲動 */
-@media(max-height:700px){.body{gap:10px;padding-top:8px}#app.play .body{padding-top:10px}.strip{--s:30px;padding-top:7px}.foot{gap:8px;padding-top:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.btn{min-height:54px}.btn.alt{min-height:46px}.say{font-size:30px}.play .pop>.av{--s:60px}.dial{font-size:68px}.hold{min-height:92px;font-size:19px}.duel{min-height:240px}.side{min-height:112px;font-size:24px;padding:8px 12px;gap:6px}.side div{--s:36px}.grid{--s:52px;gap:12px 8px}.table{min-height:96px;padding:12px}.num{width:60px;height:82px;font-size:28px}.talk{min-height:210px;padding:16px;gap:10px}.talk .say{font-size:28px}.track{height:84px}.lamp{min-height:200px}.can{aspect-ratio:3/3.6}}
-@media(max-height:700px){.duel.quick{min-height:130px!important}}
+@media(max-height:700px){.body{gap:10px;padding-top:8px}#app.play .body{padding-top:10px}.strip{--s:30px;padding-top:7px}.foot{gap:8px;padding-top:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.btn{min-height:54px}.btn.alt{min-height:46px}.say{font-size:30px}.play .pop>.av{--s:60px}.dial{font-size:68px}.hold{min-height:92px;font-size:19px}.grid{--s:52px;gap:12px 8px}.table{min-height:96px;padding:12px}.num{width:60px;height:82px;font-size:28px}.talk{min-height:210px;padding:16px;gap:10px}.talk .say{font-size:28px}.track{height:84px}.lamp{min-height:200px}.can{aspect-ratio:3/3.6}}
 .fresh .in,.fresh .body{animation:up .18s ease-out both}
 .net{position:absolute;left:18px;right:18px;top:calc(64px + env(safe-area-inset-top));z-index:3;padding:8px 14px;border-radius:12px;background:var(--red);font-size:15px;font-weight:900;text-align:center}
 .toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-30px);opacity:0;background:var(--text);color:var(--ink);padding:12px 18px;border-radius:16px;font-weight:900;font-size:16px;transition:.25s var(--ease);pointer-events:none;width:max-content;max-width:88vw;z-index:20}.toast.on{opacity:1;transform:translate(-50%,0)}
@@ -150,13 +143,12 @@ const TYPES={
  vote:{n:'誰最可能',c:'#ff9d5c',r:['看題目，數到三一起指人','被最多人指的記一次']},
  know:{n:'熟不熟',c:'#b4e66e',r:['抽一題，問你懂不懂朋友','答不出來就記一次']},
  task:{n:'秘密任務',c:'#ff9cc4',r:['偷偷讓目標中計','被抓包就算自己的']},
- same:{n:'心有靈犀',c:'#5fe0cb',r:['二選一，偷偷選','人少的那邊記一次']},
+ same:{n:'心有靈犀',c:'#5fe0cb',r:['二選一，數到三一起喊','人少的那邊記一次']},
  chain:{n:'大聲接龍',c:'#ffd95e',r:['照順序大聲接，不能重複','誰卡住就點他']},
  laugh:{n:'不准笑',c:'#ffa8cf',r:['一個人邊走邊搞笑','誰笑了就點他']},
- spy:{n:'誰是臥底',c:'#ffc933',r:['輪流形容自己的詞','一起指出詞不一樣的人']},
+ spy:{n:'誰是臥底',c:'#ffc933',r:['看自己的詞，輪流用一句話形容','覺得誰的詞不一樣，一起指他']},
  seven:{n:'數七',c:'#bba9ff',r:['輪流數，有 7 或 7 的倍數拍手','誰數錯就點他']},
- bw:{n:'黑白切',c:'#dfe5ff',r:['偷偷出黑或白','人少的那邊記一次']},
- never:{n:'我從來沒有',c:'#8fd8ff',r:['看題目，偷偷選做過沒','做過的人記一次']},
+ never:{n:'我從來沒有',c:'#8fd8ff',r:['看題目，做過的舉手','舉手的人記一次']},
  truth:{n:'真心話',c:'#ff9fa3',r:['抽到誰，誰老實回答','不敢說就記一次']},
  taboo:{n:'你說我猜',c:'#ffc48a',r:['形容一個詞，三個字眼不能說','說溜嘴或沒人猜到就記一次']},
  three:{n:'五秒三個',c:'#a7e9c3',r:['五秒內說出三個','大家大聲倒數，卡住記一次']},
@@ -168,7 +160,7 @@ const TYPES={
  dice:{n:'二十一點',c:'#ff9163',r:['一直擲骰子，隨時收手','離 21 最遠或爆掉的記一次'],k:3}};
 /* 第幾段路玩什麼 */
 const LEVELS=['ban','vote','task','same','chain','laugh','spy','seven','know','ban'];
-const ANSWER={never:1,same:1,bw:1,clock:1,react:1,dice:1};
+const ANSWER={clock:1,react:1,dice:1};
 
 /* ---------- 規則：全部是純函式，每支手機算出來都一樣 ---------- */
 function rng(str){let h=1779033703^str.length;for(const ch of str){h=Math.imul(h^ch.codePointAt(0),3432918353);h=h<<13|h>>>19}
@@ -184,7 +176,7 @@ const live=s=>s.cast.filter(n=>!(s.g.out||[]).includes(n));
 const cur=s=>{const o=order(s).filter(n=>!(s.g.out||[]).includes(n));return o[s.g.turn%o.length]};
 const itoNum=(s,n)=>shuffle([...Array(100).keys()].map(i=>i+1),rng(seedOf(s,'ito'+s.round)))[s.cast.indexOf(n)];
 const banWord=(s,n)=>{const w=shuffle(BAN,rng(seedOf(s,'ban')));return w[(s.cast.indexOf(n)+(s.g.c[n]||0)*s.cast.length)%w.length]};
-const mission=(s,n)=>{const c=s.g.c[n]||0,k=s.cast.length,i=s.cast.indexOf(n),w=shuffle(TASK,rng(seedOf(s,'task'))),to=s.cast[(i+1+c%(k-1))%k];return{to,text:w[(i+c*k)%w.length].replace('{t}',to)}};
+const mission=(s,n)=>{const c=s.g.c[n]||0,k=s.cast.length,i=s.cast.indexOf(n),w=shuffle(TASK,rng(seedOf(s,'task'+s.round))),to=s.cast[(i+1+c%(k-1))%k];return{to,text:w[(i+c*k)%w.length].replace('{t}',to)}};
 const spyInfo=s=>{const r=rng(seedOf(s,'spy'+s.g.m)),w=shuffle(nth(s,SPY,s.g.m),r);return{who:s.cast[Math.floor(r()*s.cast.length)],words:w}};
 const pair=s=>{const o=order(s),n=o.length,r=s.round;return{a:o[r%n],b:o[(r+1+Math.floor(r/n)%(n-1))%n]}};
 /* 一個人上場的遊戲輪到誰 */
@@ -194,8 +186,6 @@ const trio=s=>{const o=order(s),r=s.round;return[0,1,2].map(i=>o[(r+i)%o.length]
 const jester=s=>order(s)[s.round%s.cast.length];
 const target=s=>5+Math.floor(rng(seedOf(s,'clock'+s.round))()*8);
 function missOf(s,a){const t=typeAt(s),e=Object.entries(a);if(!e.length)return[];
- if(t==='same'||t==='bw'){const x=e.filter(q=>q[1]===0).map(q=>q[0]),y=e.filter(q=>q[1]===1).map(q=>q[0]);if(!x.length||!y.length)return[];return x.length===y.length?(t==='same'?[...x,...y]:[]):x.length<y.length?x:y}
- if(t==='never')return e.filter(q=>q[1]===0).map(q=>q[0]);
  const off=x=>t==='clock'?Math.abs(x-target(s)):t==='react'?(x<0?1e9:x):x>21?1e3+x:21-x,v=e.map(q=>off(q[1])).sort((p,q)=>q-p),cut=v[Math.max(0,Math.floor(e.length/2)-1)],lo=v[v.length-1];
  return e.filter(q=>{const o=off(q[1]);return(o>=cut&&o>lo)||(t==='react'&&q[1]<0)||(t==='dice'&&q[1]>21)}).map(q=>q[0])}
 
@@ -204,7 +194,7 @@ const ctx=s=>[s.seed,s.stop,s.re,s.alt,s.view,s.round].join('|');
 const hit=(s,n,k=1)=>{if(s.cast.includes(n))s.miss[n]=(s.miss[n]||0)+k};
 const mark=(s,n)=>{hit(s,n);s.g.last=n};
 function setup(s){s.view='play';s.round=0;if(!s.keep)s.miss={};s.keep=false;s.drink={};s.force='';s.note='';const t=typeAt(s);
- s.g={cans:{open:{},turn:0},ito:{open:false,line:[]},ban:{c:{},feed:''},task:{c:{},feed:''},spy:{phase:'talk',turn:0,out:[],m:0},laugh:{c:0},know:{skip:0},truth:{skip:0},sing:{skip:0},taboo:{skip:0},three:{skip:0}}[t]||{};if(!s.used.includes(t))s.used.push(t)}
+ s.g={cans:{open:{},turn:0},ito:{open:false,line:[]},ban:{c:{},feed:''},task:{c:{},feed:''},spy:{out:[],m:0},laugh:{c:0},know:{skip:0},truth:{skip:0},sing:{skip:0},taboo:{skip:0},three:{skip:0}}[t]||{};if(!s.used.includes(t))s.used.push(t)}
 function finish(s){const c=s.cast,m=c.map(n=>s.miss[n]||0).sort((a,b)=>b-a),top=m[0],cut=Math.max(1,m[Math.max(0,Math.floor(c.length/2)-1)]);
  const d=c.filter(n=>(s.miss[n]||0)>=cut),worst=d.filter(n=>s.miss[n]===top);s.drink={};
  d.forEach(n=>s.drink[n]=s.miss[n]===top&&worst.length<=c.length/2?3:1);
@@ -217,12 +207,12 @@ const DO={
  next(s){if(s.view!=='result')return false;Object.keys(s.drink).forEach(n=>s.tally[n]=(s.tally[n]||0)+1);if(s.stop===STOPS.length-1){s.view='end';return}DO.extra(s)},
  extra(s){s.keep=false;s.stop++;s.re=s.alt=0;s.view='board'},
  jump(s,a){if(s.stop+a.d<0)return false;s.keep=false;s.stop+=a.d;s.re=s.alt=0;s.view='board'},
- resume(s){if(s.view!=='result')return false;const t=typeAt(s);if(TYPES[t].k){s.re++;setup(s);return}s.view='play';s.drink={};if(t==='spy'&&s.g.phase==='over')DO.respy(s)},
- undo(s,a){const n=s.g.last;if(!n||n!==a.n)return false;s.miss[n]--;if(s.g.also)s.miss[s.g.also]--;s.g.also=s.g.feed='';if(s.g.c&&typeof s.g.c==='object')s.g.c[s.g.by||n]--;else if(typeAt(s)==='laugh')s.g.c--;s.g.last=s.g.by=''},
+ resume(s){if(s.view!=='result')return false;const t=typeAt(s);if(TYPES[t].k){s.re++;setup(s);return}s.view='play';s.drink={};if(t==='spy'&&s.g.over)DO.respy(s)},
+ undo(s,a){const n=s.g.last;if(!n||n!==a.n)return false;s.miss[n]--;if(s.g.also)s.miss[s.g.also]--;s.g.also=s.g.feed='';if(s.g.out){s.g.out.pop();s.note=''}else if(typeAt(s)==='ban'||s.g.by)s.g.c[s.g.by||n]--;else if(typeAt(s)==='laugh')s.g.c--;s.g.last=s.g.by=''},
  call(s,a){const k=TYPES[typeAt(s)].k;if(a.n)mark(s,a.n);else s.g.last='';if(a.m)hit(s,a.m);s.g.also=a.m||'';s.g.feed=a.m?`${a.n} 和 ${a.m} 記一次`:'';if(k&&s.round+1>=k)finish(s);else s.round++;if(s.g.open)s.g={open:false,line:[]}},
  tag(s,a){if((s.miss[a.n]||0)!==a.c)return false;mark(s,a.n)},
  other(s,a){if(a.c!==s.g.skip)return false;s.g.skip++},
- respy(s){if(s.g.phase!=='over')return false;s.round++;s.note='';s.g={phase:'talk',turn:0,out:[],m:s.g.m+1}},
+ respy(s){if(!s.g.over)return false;s.round++;s.note='';s.g={out:[],m:s.g.m+1}},
  pick(s,a){if(!TYPES[a.t])return false;if(s.view==='result')return false;s.keep=s.keep||s.view==='play';s.alt=a.t;s.re++;s.view='board'},
  reset(s){const v=s.v,l=s.log;Object.assign(s,blank(),{v,log:l,seed:rand(6),view:'board'})},
  finish(s){if(s.view!=='play')return false;finish(s)},
@@ -233,12 +223,10 @@ const DO={
  loser(s,a){const l=s.g.line;if(!s.g.open||l.includes(a.n)===a.on)return false;if(a.on)l.push(a.n);else l.splice(l.indexOf(a.n),1);hit(s,a.n,a.on?1:-1)},
  caught(s,a){if((s.g.c[a.n]||0)!==a.c)return false;s.g.feed=`${a.n} 犯了：${banWord(s,a.n)}`;mark(s,a.n);s.g.c[a.n]=a.c+1},
  did(s,a){if((s.g.c[a.n]||0)!==a.c)return false;const m=mission(s,a.n);s.g.feed=a.ok?`${m.to} 中了 ${a.n} 的計`:`${a.n} 被抓包`;mark(s,a.ok?m.to:a.n);s.g.by=a.n;s.g.c[a.n]=a.c+1},
- talk(s,a){const g=s.g;if(g.phase!=='talk'||g.turn!==a.t)return false;g.turn++;if(g.turn%live(s).length===0)g.phase='vote'},
- judge(s,a){const g=s.g,spy=spyInfo(s).who;if(g.phase!=='vote')return false;s.round++;s.force='';g.turn=0;g.phase='talk';
-  if(!a.n){s.note='平手，再聊一輪';return}
-  if(a.n===spy){g.phase='over';g.win=false;hit(s,spy,2);s.note=`抓到了，臥底就是 ${spy}`;return}
-  g.out.push(a.n);hit(s,a.n);s.note=`${a.n} 不是臥底，出局`;
-  if(live(s).length<=2){g.phase='over';g.win=true;s.cast.forEach(n=>n!==spy&&hit(s,n));s.note=`臥底 ${spy} 活到最後`}},
+ judge(s,a){const g=s.g,spy=spyInfo(s).who;if(g.over||a.c!==g.out.length||!live(s).includes(a.n))return false;
+  if(a.n===spy){g.over=true;g.win=false;hit(s,spy,2);s.note=`抓到了，臥底就是 ${spy}`;return}
+  g.out.push(a.n);mark(s,a.n);s.note=`${a.n} 不是臥底，出局`;
+  if(live(s).length<=2){g.over=true;g.win=true;s.cast.forEach(n=>n!==spy&&hit(s,n));s.note=`臥底 ${spy} 活到最後`}},
  laugh(s,a){if((s.miss[a.n]||0)!==a.c)return false;mark(s,a.n);s.g.c++},
  stage(s){if(!s.g.c)hit(s,jester(s));s.g.c=0;s.g.last='';s.round++},
  setd(s,a){if(s.view!=='result')return false;if(s.drink[a.n])delete s.drink[a.n];else s.drink[a.n]=1}};
@@ -273,7 +261,7 @@ class Link{
 class Room{
  static async make(code){const r=new Room();r.code=code;
   const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits']);
-  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pass-and-draw/8'),iterations:150000},base,384));
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pass-and-draw/9'),iterations:150000},base,384));
   r.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
   r.topic='pnd1/'+Array.from(bits.slice(32),b=>b.toString(16).padStart(2,'0')).join('');return r}
  start(onMsg,onUp){this.links=BROKERS.map(u=>{const l=new Link(u,this.topic,async(sub,data)=>{
@@ -303,13 +291,11 @@ const isSoft=n=>Object.values(P).some(p=>p.n===n&&p.s);
 const pubMe=only=>room&&room.pub('p/'+L.cid,P[L.cid],only);
 const answers=()=>{const k=ctx(S),o={},ok=live(S);Object.values(P).forEach(p=>{if(p.r&&p.r.k===k&&ok.includes(p.n)&&!(p.n in o))o[p.n]=p.r.x});return o};
 const ready=a=>S.force===ctx(S)||Object.keys(a).length>=live(S).length;
-/* 一支手機時，這幾個遊戲大家同時喊，直接點輸的人 */
-const SHOUT={never:['做過的舉手','點舉手的人'],same:['一起喊答案','點人少的那邊'],bw:['一起出黑或白','手心白、手背黑，點人少的那邊']};
-const waiting=()=>{const t=typeAt(S);return ANSWER[t]&&!(solo()&&SHOUT[t])};
+const waiting=()=>ANSWER[typeAt(S)];
 /* 一支手機：有祕密的遊戲先照順序傳一輪，全部看完才開始 */
 const passAt=()=>L.pass&&L.pass.k===ctx(S)?L.pass.i:0;
-const passing=()=>solo()&&S.view==='play'&&['ban','task','ito'].includes(typeAt(S))&&passAt()<S.cast.length;
-function me(){if(!solo())return L.name;if(passing())return S.cast[passAt()];if(S.view==='play'){const t=typeAt(S);if(t==='sing'||t==='taboo')return star(S);if(t==='cans'||(t==='spy'&&S.g.phase==='talk'))return cur(S);if(waiting()){const a=answers();return live(S).find(n=>!(n in a))||L.me}}return S.cast.includes(L.me)?L.me:S.cast[0]||''}
+const passing=()=>solo()&&S.view==='play'&&PASS[typeAt(S)]&&passAt()<S.cast.length;
+function me(){if(!solo())return L.name;if(passing())return S.cast[passAt()];if(S.view==='play'){const t=typeAt(S);if(t==='sing'||t==='taboo')return star(S);if(t==='cans')return cur(S);if(waiting()){const a=answers();return live(S).find(n=>!(n in a))||L.me}}return S.cast.includes(L.me)?L.me:S.cast[0]||''}
 function act(type,o={}){const a={type,id:rand(6),k:ctx(S),at:Date.now(),...o},n=reduce(S,a);if(!n)return;n.by=L.cid;S=n;pend.push(a);save();if(room)room.pub('s',S);paint()}
 function take(o){
  if(o.v<S.v||(o.v===S.v&&(o.by<=S.by)))return;S={...blank(),...o};
@@ -368,42 +354,36 @@ const reveal=(a,m,fmt)=>`<ul class="list">${Object.entries(a).sort((p,q)=>m.incl
 const progress=a=>solo()?'':`<p class="mid mute">${Object.keys(a).length} / ${live(S).length} 人好了</p>`;
 const waitFoot=a=>(me() in a&&Object.keys(a).length<live(S).length?btn('不等了，直接公開','force','alt'):'')+arrive();
 const nextFoot=()=>btn(!isRoad()&&S.round+1>=TYPES[typeAt(S)].k?'看結果':'下一題','score')+arrive();
-const duel=(a,m,done,A,B,ca,cb)=>{const x=me(),pick=n=>Object.keys(a).filter(q=>a[q]===n),side=(i,t,c)=>{const w=pick(i);return `<button class="side ${c} ${done?(w.length?'':'dim'):a[x]===i?'sel':x in a?'dim':''}" ${done?`style="flex-grow:${1+w.length}" disabled`:''} data-act="ans" data-v="${i}">${esc(t)}${done?` ${w.length} 人<div>${w.map(n=>av(n,{sad:m.includes(n),badge:m.includes(n)?'✕':''})).join('')}</div>`:''}</button>`};
- return `<div class="duel">${side(0,A,ca)}${done?'':'<span class="vs">VS</span>'}${side(1,B,cb)}</div>`};
 const secret=l=>`<button class="hold" id="hold">按住偷看<br><small class="small">${l}</small></button>`;
-const pickMe=q=>solo()?`<p class="mid big">${q}</p><div class="strip" style="padding-left:0">${S.cast.map(n=>av(n,{act:'me',on:n===me()})).join('')}</div>`:'';
 const judge2=(y,n)=>`<div class="two">${btn(y,'knew')}${btn(n,'dunno','alt')}</div>${undo()}`;
 const one=(who,tag,q,y,n)=>[`<div class="mid"><p class="say huge">${who}</p></div><button class="chat" data-act="other"><small>${tag}</small><b>${q}</b><i>換一題</i></button>${judge2(y,n)}`,arrive()];
 const act1=(verb,what)=>{const n=star(S),my=n===me();return[`<div class="mid"><p class="say huge">${my&&!solo()?`換你${verb}`:`${esc(n)} ${verb}`}</p><p class="mute big">${my&&!solo()?'別讓人看到你的手機':'大家一起猜'}</p></div>${my?secret(`只有你能看${what}`)+btn('太難，換一個','other','alt'):''}${judge2('有人猜到','沒人猜到')}`,arrive()]};
-const PASS={ban:['偷看大家不能做的事','上面沒有你自己的'],task:['偷看你的任務','只有你能看'],ito:['偷看你的數字','等一下不能講出來']};
+const PASS={spy:['偷看你的詞','等一下用一句話形容'],ban:['偷看大家不能做的事','上面沒有你自己的'],task:['偷看你的任務','只有你能看'],ito:['偷看你的數字','等一下不能講出來']};
 const passView=()=>{const i=passAt(),n=S.cast[i],to=S.cast[i+1],[a,b]=PASS[typeAt(S)];return[`<div class="fill mid"><p class="mute big">${i+1} / ${S.cast.length}</p><div style="--s:96px">${av(n)}</div><p class="say huge">手機給 ${esc(n)}</p><p class="mute big">其他人先別看</p></div><button class="hold" id="hold">按住${a}<br><small class="small">${b}</small></button>`,btn(to?`看完了，傳給 ${esc(to)}`:'都看完了，開始玩','passed')]};
-const shout=q=>{const[a,b]=SHOUT[typeAt(S)];return[`<div class="mid"><p class="say">${q||a}</p><p class="mute big">${q?a+'，':''}${b}</p></div>${faces('tag')}${undo()}`,btn('下一題','skipq')+arrive()]};
+const shout=(q,how)=>[`<div class="mid"><p class="say">${q}</p><p class="mute big">${how}</p></div>${faces('tag')}${undo()}`,btn('下一題','skipq')+arrive()];
 const GAME={
- cans(){const g=S.g,b=bombs(S),left=b.filter(i=>g.open[i]===undefined).length,n=cur(S),my=n===me();
-  return[`<div class="mid"><p class="mute big">還有 ${left} 罐會爆</p><p class="say">${g.over?'全部爆完了！':my?'輪到你，開一罐':`${esc(n)} 正在選`}</p></div><div class="cans">${Array.from({length:12},(_,i)=>{const o=g.open[i];return o!==undefined?`<button class="can open ${b.includes(i)?'boom':''}" disabled>${b.includes(i)?'爆！<br>':''}${esc(o)}</button>`:`<button class="can" style="--k:${['#1b9e63','#d8433f','#2a6fd6','#e08a1c'][i%4]}" data-act="can" data-v="${i}" ${my&&!g.over?'':'disabled'} aria-label="第 ${i+1} 罐">${i+1}</button>`}).join('')}</div>`,g.over?btn('看誰要喝','finish'):'']},
+ cans(){const g=S.g,b=bombs(S),left=b.filter(i=>g.open[i]===undefined).length,n=cur(S);
+  return[`<div class="mid"><p class="mute big">還有 ${left} 罐會爆</p><p class="say">${g.over?'全部爆完了！':`輪到 ${esc(n)} 開一罐`}</p></div><div class="cans">${Array.from({length:12},(_,i)=>{const o=g.open[i];return o!==undefined?`<button class="can open ${b.includes(i)?'boom':''}" disabled>${b.includes(i)?'爆！<br>':''}${esc(o)}</button>`:`<button class="can" style="--k:${['#1b9e63','#d8433f','#2a6fd6','#e08a1c'][i%4]}" data-act="can" data-v="${i}" ${g.over?'disabled':''} aria-label="第 ${i+1} 罐">${i+1}</button>`}).join('')}</div>`,g.over?btn('看誰要喝','finish'):'']},
  vote(){return[`<p class="say in">誰${nth(S,VOTE,S.round).replace(/^(?=\d)/,' ')}？</p><p class="mid mute big">數到三一起指，點最多人指的</p>${faces('point')}${undo()}`,btn('換一題','skipq','alt')+arrive()]},
- same(){if(solo())return shout(esc(nth(S,SAME,S.round)));const a=answers(),d=ready(a),m=d?missOf(S,a):[],q=nth(S,SAME,S.round).split('：'),o=q.pop().split('／');return[`${whoHas()}<p class="mid big" style="font-size:24px">${esc(q[0]||'選一個')}</p>${duel(a,m,d,o[0],o[1],'a','b')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
- bw(){if(solo())return shout('');const a=answers(),d=ready(a),m=d?missOf(S,a):[];return[`${whoHas()}${duel(a,m,d,'黑','白','k','w')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
+ same(){return shout(esc(nth(S,SAME,S.round)),'數到三一起喊，點人少的那邊')},
  ban(){return[`${topic()}${!solo()?secret('大家不能做的事，你自己的看不到'):S.g.last?secret(`${esc(S.g.last)} 的換新了，${esc(S.g.last)} 別看`):''}${faces('caught')}${undo()}`,(solo()?btn('忘記了，重新傳一輪','repass','alt'):'')+arrive()]},
  ito(){const[q,r]=nth(S,ITO,S.round).split('（'),l=S.g.line,head=`<div class="mid"><p class="say">${q}</p><p class="mute big">${r.replace('）','')}</p></div>`;
   if(S.g.open)return[`${head}<p class="mid big">點誰要喝</p><div class="cards">${S.cast.map(n=>({n,x:itoNum(S,n)})).sort((a,b)=>a.x-b.x).map(({n,x})=>`<button class="num ${l.includes(n)?'bad':''}" data-act="loser" data-v="${esc(n)}" aria-pressed="${l.includes(n)}">${x}<small>${esc(n)}</small></button>`).join('')}</div>`,btn('下一題','skipq')+arrive()];
   return[`${head}${solo()?'':secret('你的數字，不能講出來')}<p class="mid big">用題目舉例，猜大家的大小</p>`,btn('公布數字','reveal')+(solo()?btn('忘記了，重新傳一輪','repass','alt'):'')+arrive()]},
- task(){return[`${pickMe('誰拿著手機？')}${topic()}${secret('你的任務')}<div class="two">${btn('他中計了','did')}${btn('我被抓包','busted','alt')}</div>${undo()}`,arrive()]},
+ task(){return solo()?[`${topic()}<p class="mid mute big">中計或被抓包的人，直接點他</p>${faces('tag')}${undo()}`,btn('發新任務，再傳一輪','skipq','alt')+arrive()]:[`${topic()}${secret('你的任務')}<div class="two">${btn('他中計了','did')}${btn('我被抓包','busted','alt')}</div>${faces('')}${undo()}`,arrive()]},
  clock(){const a=answers(),d=ready(a),m=d?missOf(S,a):[],x=me();return[`${whoHas()}<div class="fill"><p class="say">停在 ${target(S)} 秒</p>${d?reveal(a,m,v=>`${(+v).toFixed(2)} 秒`):x in a?`<div class="dial">${(+a[x]).toFixed(2)}</div>${progress(a)}`:`<div class="dial" id="dial">0.00</div>`}</div>`,d?nextFoot(m):x in a?waitFoot(a):`<button class="btn" id="clk" data-act="clock">開始</button>`]},
  react(){const a=answers(),d=ready(a),m=d?missOf(S,a):[],x=me();return[`${whoHas()}${d?`<div class="fill">${reveal(a,m,v=>v<0?'偷跑':`${v} 毫秒`)}</div>`:x in a?`<div class="fill"><div class="dial" style="font-size:64px">${a[x]<0?'偷跑！':`${a[x]} 毫秒`}</div>${progress(a)}</div>`:'<button class="lamp" id="lamp" data-act="react">點一下開始</button>'}`,d?nextFoot(m):waitFoot(a)]},
  dice(){const a=answers(),d=ready(a),m=d?missOf(S,a):[],x=me(),k=ctx(S)+x;if(!roll||roll.k!==k)roll={k,v:[]};const sum=roll.v.reduce((p,q)=>p+q,0);
   return[`${whoHas()}<div class="fill">${d?reveal(a,m,v=>v>21?`${v} 爆了`:v):x in a?`<div class="dial">${a[x]}</div><p class="mid big">${a[x]>21?'爆了！':'收手'}</p>${progress(a)}`:`<div class="dial">${sum}</div><p class="mid mute">離 21 還差 ${21-sum}</p><div class="cards">${roll.v.map(q=>`<span class="num" style="width:58px;height:58px;animation:none">${q}</span>`).join('')}</div>`}</div>`,d?nextFoot(m):x in a?waitFoot(a):`${btn('再擲一次','roll')}${sum?btn('收手','stay','alt'):''}`]},
- spy(){const g=S.g,x=me(),i=spyInfo(S),dead=g.out.includes(x),talk=g.phase==='talk';
-  if(g.phase==='over')return[`<div class="fill mid"><p class="say pop">${esc(S.note)}</p><div style="--s:110px">${av(i.who,{sad:!g.win})}</div><p class="big">大家是「${i.words[0]}」<br>臥底是「${i.words[1]}」</p></div>`,btn('再來一場','respy')+arrive()];
-  const strip=S.cast.map((n,q)=>av(n,{act:!talk&&!g.out.includes(n)?'accuse':'',off:g.out.includes(n),on:talk&&n===cur(S),cls:'pop',i:q})).join('');
-  return[`${S.note?`<p class="mid big in">${esc(S.note)}</p>`:''}<p class="say">${talk?`${cur(S)===x&&!solo()?'輪到你':esc(cur(S))+' '}用一句話形容`:'誰是臥底？'}</p>${talk?(dead?'':secret('看你的詞')):'<p class="mid mute big">數到三一起指，點最多人指的</p>'}<div class="grid">${strip}</div>`,
-   talk?btn(cur(S)===x?'我講完了':`${esc(cur(S))} 講完了`,'talk')+arrive():btn('平手，再聊一輪','tie','alt')+arrive()]},
+ spy(){const g=S.g,i=spyInfo(S),l=order(S).filter(n=>!g.out.includes(n));
+  if(g.over)return[`<div class="fill mid"><p class="say pop">${esc(S.note)}</p><div style="--s:110px">${av(i.who,{sad:!g.win})}</div><p class="big">大家是「${i.words[0]}」<br>臥底是「${i.words[1]}」</p></div>`,btn('再來一場','respy')+arrive()];
+  return[`${S.note?`<p class="mid big in">${esc(S.note)}</p>`:''}<p class="say">從 ${esc(l[0])} 開始形容</p>${solo()?'':secret('你的詞')}<p class="mid mute big">聊完數到三一起指，點最多人指的</p><div class="grid">${S.cast.map(n=>av(n,{act:g.out.includes(n)?'':'accuse',off:g.out.includes(n)})).join('')}</div>${undo()}`,(solo()?btn('忘記了，重新傳一輪','repass','alt'):'')+arrive()]},
  know(){const p=pair(S);return one(`${esc(p.b)} 回答`,`${esc(p.a)} 說了算`,nth(S,KNOW,S.round+S.g.skip).replace('{t}',esc(p.a)),'答對了','答不出來')},
  truth(){return one(`${esc(star(S))} 老實說`,'真心話',nth(S,TRUTH,S.round+S.g.skip),'說了','不敢說')},
  three(){return one(`${esc(star(S))} 快說`,'五秒內說出三個',nth(S,THREE,S.round+S.g.skip),'說出來了','卡住了')},
  sing(){const[a,b,c]=trio(S),x=me(),in2=x===a||x===b,l=(n,t)=>`<div class="mid">${av(n)}<p class="big role">${t}</p></div>`;return[`<div class="trio">${l(a,'點歌')}${l(b,'戴耳機唱')}${l(c,'猜')}</div>${in2?secret(solo()?'給點歌和唱的人看歌名':'只有點歌和唱的人能看')+btn('換一首','other','alt'):`<p class="table mid big">${x===c?'仔細聽，猜他在唱哪首':'看戲，不要講出答案'}</p>`}${judge2('猜到了','猜不到')}`,'']},
  taboo(){return act1('形容','詞和不能說的字')},
- never(){if(solo())return shout('我從來沒有'+nth(S,NEVER,S.round));const a=answers(),d=ready(a),m=d?missOf(S,a):[];return[`${whoHas()}<div class="mid"><p class="mute big">我從來沒有</p><p class="big" style="font-size:24px">${nth(S,NEVER,S.round)}</p></div>${duel(a,m,d,'做過','沒做過','a','b')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
+ never(){return shout('我從來沒有'+nth(S,NEVER,S.round),'做過的舉手，點舉手的人')},
  chain(){return[`<div class="mid"><p class="mute big">從 ${esc(order(S)[S.round%S.cast.length])} 開始接</p><p class="say huge">${nth(S,CHAIN,S.round)}</p></div>${faces('call')}${undo()}`,btn('換一題','skipq','alt')+arrive()]},
  seven(){return[`<div class="mid"><p class="mute big">從 ${esc(order(S)[S.round%S.cast.length])} 開始數</p><p class="say huge">1、2、3…</p><p class="big">7、14、17、21 都要拍手</p></div>${faces('call')}${undo()}`,arrive()]},
  laugh(){const j=jester(S);return[`<div class="mid"><p class="mute big">${esc(j)} 表演</p><p class="say">${nth(S,JOKE,S.round)}</p></div>${faces('laugh',S.cast.filter(n=>n!==j))}${undo()}`,btn(S.g.c?'換下一個人':'沒人笑，換下一個人','stage')+arrive()]}};
@@ -422,9 +402,9 @@ const V={
   return `<div class="top"><div class="t"><span class="small mute">${solo()?'輪流看':`房號 ${L.code}`}</span><b>第 ${S.stop+1} 段</b></div><button class="icon swap" data-act="games" aria-label="換一個遊戲">換</button><button class="icon" data-act="menu" aria-label="選單">≡</button></div>
   <div class="body" id="scroll"><div class="board" style="height:${N*H+20}px"><svg viewBox="0 0 100 ${N*H+20}" preserveAspectRatio="none" aria-hidden="true"><path d="${line(0,N-1)}" fill="none" stroke="#34406e" stroke-width="10" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-dasharray="2 16" stroke-linecap="round"/><path d="${line(0,S.stop)}" fill="none" stroke="#1fd58c" stroke-width="10" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>
   ${Array.from({length:N},(_,i)=>{const[x,y]=pt(i),q=where(i);return `<div class="node ${i<S.stop?'done':i===S.stop?'now':''}" ${i===S.stop?'id="now"':''} style="left:${x}%;top:${y}px;--b:${T.c}">${i<S.stop?'✓':i+1}<p class="${x>60?'l':'r'}"><b>${TYPES[typeAt(S,i)].n}</b>${q[0]}</p></div>`}).join('')}</div></div>
-  <div class="sheet in"><div><p class="big">${S.stop<STOPS.length?`走去 ${w[0]}，約 ${GAP[S.stop]} 公尺`:w[0]}</p><h2>${T.n}</h2></div><ol>${(solo()&&SHOUT[typeAt(S)]||T.r).map(q=>`<li>${q}</li>`).join('')}</ol>${w[2]?`<p class="wc">到了有廁所：${w[2]}</p>`:''}${btn(T.k?'停下來玩':'邊走邊玩','go')}</div>`},
+  <div class="sheet in"><div><p class="big">${S.stop<STOPS.length?`走去 ${w[0]}，約 ${GAP[S.stop]} 公尺`:w[0]}</p><h2>${T.n}</h2></div><ol>${T.r.map(q=>`<li>${q}</li>`).join('')}</ol>${w[2]?`<p class="wc">到了有廁所：${w[2]}</p>`:''}${btn(T.k?'停下來玩':'邊走邊玩','go')}</div>`},
  play(){const t=typeAt(S),T=TYPES[t],[b,f]=S.cast.includes(me())||solo()||['cans','chain','seven','ban','laugh','know','truth','three','sing'].includes(t)?(passing()?passView():GAME[t]()):['<div class="fill"><p class="say">這段路已經開始玩了</p><p class="mid mute">下一段路你就會加入</p></div>',''];
-  const grid=['ban','laugh','vote','chain','seven','spy','never','sing','ito'].includes(t)||solo()&&!!SHOUT[t],a=waiting()?answers():{};
+  const grid=['ban','laugh','vote','chain','seven','spy','never','sing','ito','same','task'].includes(t),a=waiting()?answers():{};
   return `<div class="top"><div class="t"><b>${T.n}</b></div>${T.k>1?pips(T.k,S.round):''}<button class="icon swap" data-act="games" aria-label="換一個遊戲">換</button><button class="icon" data-act="menu" aria-label="選單">≡</button></div>${grid||passing()?'':`<div class="strip">${S.cast.map(n=>av(n,{badge:S.miss[n]||(n in a?'✓':''),ok:!S.miss[n],sad:S.miss[n]>0,off:(S.g.out||[]).includes(n)})).join('')}</div>`}<div class="body">${b}</div>${f?`<div class="foot">${f}</div>`:''}`},
  result(){const d=S.cast.filter(n=>S.drink[n]).sort((a,b)=>S.drink[b]-S.drink[a]),m=!solo()&&S.drink[me()],w=where(S.stop);
   return `<div class="top"><div class="t"><b>${w[0]}</b></div><button class="icon" data-act="menu" aria-label="選單">≡</button></div><div class="body"><p class="say huge">${!d.length?'這次沒人喝':m?`你喝 ${m} 口`:d.length+' 個人喝'}</p><div class="grid big2">${d.map(n=>av(n,{sad:1,badge:S.drink[n]+' 口'+(isSoft(n)?'無酒精':'')})).join('')}</div></div>
@@ -488,16 +468,14 @@ const A={
  undo(n){act('undo',{n})},call(n){tone(140,.3);buzz(60);act('call',{n})},
  finish(){act('finish')},force(){act('force')},score(){act('score',{miss:missOf(S,answers())})},
  me(n){L.me=n;save();paint()},
- ans(v){if(!live(S).includes(me()))return;answer(JSON.parse(v))},
- can(i){i=+i;const b=bombs(S).includes(i);if(b){buzz([60,40,200]);tone(90,.6,'sawtooth')}else tone(700,.08);act('can',{i,n:me(),t:S.g.turn})},
+ can(i){i=+i;const b=bombs(S).includes(i);if(b){buzz([60,40,200]);tone(90,.6,'sawtooth')}else tone(700,.08);act('can',{i,n:cur(S),t:S.g.turn})},
  loser(n){tone(140,.3);buzz(60);act('loser',{n,on:!S.g.line.includes(n)})},reveal(){act('open')},
  caught(n){tone(140,.3);buzz(60);act('caught',{n,c:S.g.c[n]||0})},
  did(){const n=me();act('did',{n,ok:true,c:S.g.c[n]||0})},busted(){const n=me();act('did',{n,ok:false,c:S.g.c[n]||0})},
- talk(){act('talk',{t:S.g.turn})},
  tag(n){tone(140,.3);buzz(60);act('tag',{n,c:S.miss[n]||0})},
  /* 剛換題的半秒內不收，免得連點兩下記到下一題 */
  point(n){if(Date.now()-A.pointed<500)return;A.pointed=Date.now();tone(140,.3);buzz(60);act('call',{n})},
- accuse(n){act('judge',{n})},tie(){act('judge',{n:''})},
+ accuse(n){tone(140,.3);act('judge',{n,c:S.g.out.length})},
  laugh(n){act('laugh',{n,c:S.miss[n]||0})},stage(){act('stage')},
  clock(v,b){const e=$('#dial');if(!run){run=performance.now();e.textContent='？？';b.textContent='停！'}else{const s=(performance.now()-run)/1000;run=0;buzz(40);answer(Math.round(s*100)/100)}},
  react(v,b){const end=x=>{clearTimeout(lamp);lamp=0;lampAt=0;buzz(40);answer(x)};if(lampAt)end(Math.round(performance.now()-lampAt));else if(lamp)end(-1);
