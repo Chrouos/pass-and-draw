@@ -162,7 +162,7 @@ const TYPES={
  three:{n:'五秒三個',c:'#a7e9c3',r:['五秒內說出三個','大家大聲倒數，卡住記一次']},
  sing:{n:'耳機唱歌',c:'#d9a8ff',r:['一個人戴耳機聽別首歌，同時唱指定的歌','猜不到，唱的和猜的都記一次'],k:3},
  cans:{n:'爆氣罐',c:'#ff8126',r:['輪流開一罐','開到爆的記一次'],k:1},
- ito:{n:'默契排序',c:'#3fdc97',r:['數字不能講，只能舉例','覺得自己最小就出牌'],k:3},
+ ito:{n:'默契數字',c:'#3fdc97',r:['偷看數字，只能舉例，不能講出來','公布數字，直接點誰喝']},
  clock:{n:'盲按碼錶',c:'#7cc4ff',r:['憑感覺停在指定秒數','差最多的一半記一次'],k:3},
  react:{n:'反應王',c:'#4fe58f',r:['變綠燈就按','偷跑或最慢的記一次'],k:3},
  dice:{n:'二十一點',c:'#ff9163',r:['一直擲骰子，隨時收手','離 21 最遠或爆掉的記一次'],k:3}};
@@ -182,8 +182,7 @@ const bombs=s=>{const n=s.cast.length,k=Math.min(8,Math.ceil(n/2)+1);return shuf
 const order=s=>shuffle(s.cast,rng(seedOf(s,'order')));
 const live=s=>s.cast.filter(n=>!(s.g.out||[]).includes(n));
 const cur=s=>{const o=order(s).filter(n=>!(s.g.out||[]).includes(n));return o[s.g.turn%o.length]};
-const itoCards=s=>{const w=shuffle([...Array(100).keys()].map(i=>i+1),rng(seedOf(s,'ito'+s.round))),k=s.round+1,o={};s.cast.forEach((n,i)=>o[n]=w.slice(i*k,i*k+k).sort((a,b)=>a-b));return o};
-const itoLeft=(s,n)=>itoCards(s)[n].filter(x=>!s.g.table.some(t=>t.x===x));
+const itoNum=(s,n)=>shuffle([...Array(100).keys()].map(i=>i+1),rng(seedOf(s,'ito'+s.round)))[s.cast.indexOf(n)];
 const banWord=(s,n)=>{const w=shuffle(BAN,rng(seedOf(s,'ban')));return w[(s.cast.indexOf(n)+(s.g.c[n]||0)*s.cast.length)%w.length]};
 const mission=(s,n)=>{const c=s.g.c[n]||0,k=s.cast.length,i=s.cast.indexOf(n),w=shuffle(TASK,rng(seedOf(s,'task'))),to=s.cast[(i+1+c%(k-1))%k];return{to,text:w[(i+c*k)%w.length].replace('{t}',to)}};
 const spyInfo=s=>{const r=rng(seedOf(s,'spy'+s.g.m)),w=shuffle(nth(s,SPY,s.g.m),r);return{who:s.cast[Math.floor(r()*s.cast.length)],words:w}};
@@ -205,7 +204,7 @@ const ctx=s=>[s.seed,s.stop,s.re,s.alt,s.view,s.round].join('|');
 const hit=(s,n,k=1)=>{if(s.cast.includes(n))s.miss[n]=(s.miss[n]||0)+k};
 const mark=(s,n)=>{hit(s,n);s.g.last=n};
 function setup(s){s.view='play';s.round=0;if(!s.keep)s.miss={};s.keep=false;s.drink={};s.force='';s.note='';const t=typeAt(s);
- s.g={cans:{open:{},turn:0},ito:{table:[]},ban:{c:{},feed:''},task:{c:{},feed:''},spy:{phase:'talk',turn:0,out:[],m:0},laugh:{c:0},know:{skip:0},truth:{skip:0},sing:{skip:0},taboo:{skip:0},three:{skip:0}}[t]||{};if(!s.used.includes(t))s.used.push(t)}
+ s.g={cans:{open:{},turn:0},ito:{open:false,line:[]},ban:{c:{},feed:''},task:{c:{},feed:''},spy:{phase:'talk',turn:0,out:[],m:0},laugh:{c:0},know:{skip:0},truth:{skip:0},sing:{skip:0},taboo:{skip:0},three:{skip:0}}[t]||{};if(!s.used.includes(t))s.used.push(t)}
 function finish(s){const c=s.cast,m=c.map(n=>s.miss[n]||0).sort((a,b)=>b-a),top=m[0],cut=Math.max(1,m[Math.max(0,Math.floor(c.length/2)-1)]);
  const d=c.filter(n=>(s.miss[n]||0)>=cut),worst=d.filter(n=>s.miss[n]===top);s.drink={};
  d.forEach(n=>s.drink[n]=s.miss[n]===top&&worst.length<=c.length/2?3:1);
@@ -220,7 +219,7 @@ const DO={
  jump(s,a){if(s.stop+a.d<0)return false;s.keep=false;s.stop+=a.d;s.re=s.alt=0;s.view='board'},
  resume(s){if(s.view!=='result')return false;const t=typeAt(s);if(TYPES[t].k){s.re++;setup(s);return}s.view='play';s.drink={};if(t==='spy'&&s.g.phase==='over')DO.respy(s)},
  undo(s,a){const n=s.g.last;if(!n||n!==a.n)return false;s.miss[n]--;if(s.g.also)s.miss[s.g.also]--;s.g.also=s.g.feed='';if(s.g.c&&typeof s.g.c==='object')s.g.c[s.g.by||n]--;else if(typeAt(s)==='laugh')s.g.c--;s.g.last=s.g.by=''},
- call(s,a){const k=TYPES[typeAt(s)].k;if(a.n)mark(s,a.n);else s.g.last='';if(a.m)hit(s,a.m);s.g.also=a.m||'';s.g.feed=a.m?`${a.n} 和 ${a.m} 記一次`:'';if(k&&s.round+1>=k)finish(s);else s.round++},
+ call(s,a){const k=TYPES[typeAt(s)].k;if(a.n)mark(s,a.n);else s.g.last='';if(a.m)hit(s,a.m);s.g.also=a.m||'';s.g.feed=a.m?`${a.n} 和 ${a.m} 記一次`:'';if(k&&s.round+1>=k)finish(s);else s.round++;if(s.g.open)s.g={open:false,line:[]}},
  tag(s,a){if((s.miss[a.n]||0)!==a.c)return false;mark(s,a.n)},
  other(s,a){if(a.c!==s.g.skip)return false;s.g.skip++},
  respy(s){if(s.g.phase!=='over')return false;s.round++;s.note='';s.g={phase:'talk',turn:0,out:[],m:s.g.m+1}},
@@ -230,10 +229,8 @@ const DO={
  force(s){s.force=ctx(s)},
  score(s,a){a.miss.forEach(n=>hit(s,n));if(TYPES[typeAt(s)].k&&s.round+1>=TYPES[typeAt(s)].k)finish(s);else{s.round++;s.force=''}},
  can(s,a){const g=s.g;if(g.over||a.t!==g.turn||g.open[a.i]!==undefined||cur(s)!==a.n)return false;g.open[a.i]=a.n;const b=bombs(s);if(b.includes(a.i))hit(s,a.n);g.turn++;if(b.every(i=>g.open[i]!==undefined))g.over=true},
- ito(s,a){const g=s.g;if(!itoLeft(s,a.n).includes(a.x))return false;
-  const low=[];s.cast.forEach(n=>itoLeft(s,n).forEach(x=>{if(x<a.x)low.push({n,x,bad:1})}));low.sort((p,q)=>p.x-q.x);
-  [...new Set(low.map(t=>t.n))].forEach(n=>hit(s,n));g.table.push(...low,{n:a.n,x:a.x})},
- hand(s){if(s.cast.some(n=>itoLeft(s,n).length))return false;if(s.round>=2)finish(s);else{s.round++;s.g={table:[]}}},
+ open(s){if(s.g.open)return false;s.g.open=true},
+ loser(s,a){const l=s.g.line;if(!s.g.open||l.includes(a.n)===a.on)return false;if(a.on)l.push(a.n);else l.splice(l.indexOf(a.n),1);hit(s,a.n,a.on?1:-1)},
  caught(s,a){if((s.g.c[a.n]||0)!==a.c)return false;s.g.feed=`${a.n} 犯了：${banWord(s,a.n)}`;mark(s,a.n);s.g.c[a.n]=a.c+1},
  did(s,a){if((s.g.c[a.n]||0)!==a.c)return false;const m=mission(s,a.n);s.g.feed=a.ok?`${m.to} 中了 ${a.n} 的計`:`${a.n} 被抓包`;mark(s,a.ok?m.to:a.n);s.g.by=a.n;s.g.c[a.n]=a.c+1},
  talk(s,a){const g=s.g;if(g.phase!=='talk'||g.turn!==a.t)return false;g.turn++;if(g.turn%live(s).length===0)g.phase='vote'},
@@ -276,7 +273,7 @@ class Link{
 class Room{
  static async make(code){const r=new Room();r.code=code;
   const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits']);
-  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pass-and-draw/7'),iterations:150000},base,384));
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pass-and-draw/8'),iterations:150000},base,384));
   r.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
   r.topic='pnd1/'+Array.from(bits.slice(32),b=>b.toString(16).padStart(2,'0')).join('');return r}
  start(onMsg,onUp){this.links=BROKERS.map(u=>{const l=new Link(u,this.topic,async(sub,data)=>{
@@ -388,7 +385,9 @@ const GAME={
  same(){if(solo())return shout(esc(nth(S,SAME,S.round)));const a=answers(),d=ready(a),m=d?missOf(S,a):[],q=nth(S,SAME,S.round).split('：'),o=q.pop().split('／');return[`${whoHas()}<p class="mid big" style="font-size:24px">${esc(q[0]||'選一個')}</p>${duel(a,m,d,o[0],o[1],'a','b')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
  bw(){if(solo())return shout('');const a=answers(),d=ready(a),m=d?missOf(S,a):[];return[`${whoHas()}${duel(a,m,d,'黑','白','k','w')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
  ban(){return[`${topic()}${!solo()?secret('大家不能做的事，你自己的看不到'):S.g.last?secret(`${esc(S.g.last)} 的換新了，${esc(S.g.last)} 別看`):''}${faces('caught')}${undo()}`,(solo()?btn('忘記了，重新傳一輪','repass','alt'):'')+arrive()]},
- ito(){const x=me(),c=S.cast.includes(x)?itoLeft(S,x):[],over=S.cast.every(n=>!itoLeft(S,n).length),t=S.g.table;return[`<div class="mid in"><p class="say" style="font-size:30px">${nth(S,ITO,S.round).split('（')[0]}</p><p class="mute big">${nth(S,ITO,S.round).split('（')[1].replace('）','')}</p></div><div class="table"><div class="cards">${t.length?t.map(q=>`<span class="num ${q.bad?'bad':''}">${q.x}<small>${esc(q.n)}</small></span>`).join(''):'<p class="mute">用題目舉例聊一聊，最小的先出</p>'}</div></div>${over?'':`${pickMe('誰要出牌？')}${solo()?secret('看你手上的數字'):c.length?`<p class="mid mute">你的牌，不能講數字</p><div class="cards">${c.map((q,i)=>`<span class="num ${i?'':'mine'}">${q}</span>`).join('')}</div>`:'<p class="mid big">你出完了，等其他人</p>'}`}`,over?btn(S.round>=2?'看結果':`下一局，每人 ${S.round+2} 張`,'hand'):c.length?btn(solo()?`${esc(x)} 出最小的牌`:`出 ${c[0]}，我最小`,'ito'):'']},
+ ito(){const[q,r]=nth(S,ITO,S.round).split('（'),l=S.g.line,head=`<div class="mid"><p class="say">${q}</p><p class="mute big">${r.replace('）','')}</p></div>`;
+  if(S.g.open)return[`${head}<p class="mid big">點誰要喝</p><div class="cards">${S.cast.map(n=>({n,x:itoNum(S,n)})).sort((a,b)=>a.x-b.x).map(({n,x})=>`<button class="num ${l.includes(n)?'bad':''}" data-act="loser" data-v="${esc(n)}" aria-pressed="${l.includes(n)}">${x}<small>${esc(n)}</small></button>`).join('')}</div>`,btn('下一題','skipq')+arrive()];
+  return[`${head}${solo()?'':secret('你的數字，不能講出來')}<p class="mid big">用題目舉例，猜大家的大小</p>`,btn('公布數字','reveal')+(solo()?btn('忘記了，重新傳一輪','repass','alt'):'')+arrive()]},
  task(){return[`${pickMe('誰拿著手機？')}${topic()}${secret('你的任務')}<div class="two">${btn('他中計了','did')}${btn('我被抓包','busted','alt')}</div>${undo()}`,arrive()]},
  clock(){const a=answers(),d=ready(a),m=d?missOf(S,a):[],x=me();return[`${whoHas()}<div class="fill"><p class="say">停在 ${target(S)} 秒</p>${d?reveal(a,m,v=>`${(+v).toFixed(2)} 秒`):x in a?`<div class="dial">${(+a[x]).toFixed(2)}</div>${progress(a)}`:`<div class="dial" id="dial">0.00</div>`}</div>`,d?nextFoot(m):x in a?waitFoot(a):`<button class="btn" id="clk" data-act="clock">開始</button>`]},
  react(){const a=answers(),d=ready(a),m=d?missOf(S,a):[],x=me();return[`${whoHas()}${d?`<div class="fill">${reveal(a,m,v=>v<0?'偷跑':`${v} 毫秒`)}</div>`:x in a?`<div class="fill"><div class="dial" style="font-size:64px">${a[x]<0?'偷跑！':`${a[x]} 毫秒`}</div>${progress(a)}</div>`:'<button class="lamp" id="lamp" data-act="react">點一下開始</button>'}`,d?nextFoot(m):waitFoot(a)]},
@@ -425,7 +424,7 @@ const V={
   ${Array.from({length:N},(_,i)=>{const[x,y]=pt(i),q=where(i);return `<div class="node ${i<S.stop?'done':i===S.stop?'now':''}" ${i===S.stop?'id="now"':''} style="left:${x}%;top:${y}px;--b:${T.c}">${i<S.stop?'✓':i+1}<p class="${x>60?'l':'r'}"><b>${TYPES[typeAt(S,i)].n}</b>${q[0]}</p></div>`}).join('')}</div></div>
   <div class="sheet in"><div><p class="big">${S.stop<STOPS.length?`走去 ${w[0]}，約 ${GAP[S.stop]} 公尺`:w[0]}</p><h2>${T.n}</h2></div><ol>${(solo()&&SHOUT[typeAt(S)]||T.r).map(q=>`<li>${q}</li>`).join('')}</ol>${w[2]?`<p class="wc">到了有廁所：${w[2]}</p>`:''}${btn(T.k?'停下來玩':'邊走邊玩','go')}</div>`},
  play(){const t=typeAt(S),T=TYPES[t],[b,f]=S.cast.includes(me())||solo()||['cans','chain','seven','ban','laugh','know','truth','three','sing'].includes(t)?(passing()?passView():GAME[t]()):['<div class="fill"><p class="say">這段路已經開始玩了</p><p class="mid mute">下一段路你就會加入</p></div>',''];
-  const grid=['ban','laugh','vote','chain','seven','spy','never','sing'].includes(t)||solo()&&!!SHOUT[t],a=waiting()?answers():{};
+  const grid=['ban','laugh','vote','chain','seven','spy','never','sing','ito'].includes(t)||solo()&&!!SHOUT[t],a=waiting()?answers():{};
   return `<div class="top"><div class="t"><b>${T.n}</b></div>${T.k>1?pips(T.k,S.round):''}<button class="icon swap" data-act="games" aria-label="換一個遊戲">換</button><button class="icon" data-act="menu" aria-label="選單">≡</button></div>${grid||passing()?'':`<div class="strip">${S.cast.map(n=>av(n,{badge:S.miss[n]||(n in a?'✓':''),ok:!S.miss[n],sad:S.miss[n]>0,off:(S.g.out||[]).includes(n)})).join('')}</div>`}<div class="body">${b}</div>${f?`<div class="foot">${f}</div>`:''}`},
  result(){const d=S.cast.filter(n=>S.drink[n]).sort((a,b)=>S.drink[b]-S.drink[a]),m=!solo()&&S.drink[me()],w=where(S.stop);
   return `<div class="top"><div class="t"><b>${w[0]}</b></div><button class="icon" data-act="menu" aria-label="選單">≡</button></div><div class="body"><p class="say huge">${!d.length?'這次沒人喝':m?`你喝 ${m} 口`:d.length+' 個人喝'}</p><div class="grid big2">${d.map(n=>av(n,{sad:1,badge:S.drink[n]+' 口'+(isSoft(n)?'無酒精':'')})).join('')}</div></div>
@@ -460,7 +459,7 @@ function paint(){
  if(view==='play')bindHold()}
 const settle=()=>{if(dirty)paint()};
 function bindHold(){const h=$('#hold');if(!h)return;const html=h.innerHTML,t=typeAt(S);
- const text=()=>{const x=me();if(!S.cast.includes(x))return'下一關開始加入';if(t==='ban'&&solo()&&!passing())return `${S.g.last}：不能${banWord(S,S.g.last)}`;if(t==='ban')return S.cast.filter(n=>n!==x).map(n=>`${n}：不能${banWord(S,n)}`).join('\n');if(t==='task')return mission(S,x).text;if(t==='sing')return nth(S,SONG,S.round+S.g.skip);if(t==='taboo'){const w=nth(S,TABOO,S.round+S.g.skip);return `${w[0]}\n不能說：${w.slice(1).join('、')}`}if(t==='spy'){const i=spyInfo(S);return x===i.who?i.words[1]:i.words[0]}return itoLeft(S,x).join('、')||'出完了'};
+ const text=()=>{const x=me();if(!S.cast.includes(x))return'下一關開始加入';if(t==='ban'&&solo()&&!passing())return `${S.g.last}：不能${banWord(S,S.g.last)}`;if(t==='ban')return S.cast.filter(n=>n!==x).map(n=>`${n}：不能${banWord(S,n)}`).join('\n');if(t==='task')return mission(S,x).text;if(t==='sing')return nth(S,SONG,S.round+S.g.skip);if(t==='taboo'){const w=nth(S,TABOO,S.round+S.g.skip);return `${w[0]}\n不能說：${w.slice(1).join('、')}`}if(t==='spy'){const i=spyInfo(S);return x===i.who?i.words[1]:i.words[0]}return String(itoNum(S,x))};
  const show=()=>{hold=true;h.classList.add('show');h.textContent=text();h.classList.toggle('tall',h.textContent.split('\n').length>3)},hide=()=>{if(!hold)return;hold=false;h.classList.remove('show','tall');h.innerHTML=html;settle()};
  h.onpointerdown=e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch{}show()};h.onpointerup=h.onpointercancel=hide;h.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();show()}};h.onkeyup=h.onblur=hide;h.oncontextmenu=e=>e.preventDefault()}
 const sure=(k,msg)=>{if(armed===k&&Date.now()-armedAt<2600){armed='';return true}armed=k;armedAt=Date.now();toast(msg);return false};
@@ -491,7 +490,7 @@ const A={
  me(n){L.me=n;save();paint()},
  ans(v){if(!live(S).includes(me()))return;answer(JSON.parse(v))},
  can(i){i=+i;const b=bombs(S).includes(i);if(b){buzz([60,40,200]);tone(90,.6,'sawtooth')}else tone(700,.08);act('can',{i,n:me(),t:S.g.turn})},
- ito(){const n=me();act('ito',{n,x:itoLeft(S,n)[0]})},hand(){act('hand')},
+ loser(n){tone(140,.3);buzz(60);act('loser',{n,on:!S.g.line.includes(n)})},reveal(){act('open')},
  caught(n){tone(140,.3);buzz(60);act('caught',{n,c:S.g.c[n]||0})},
  did(){const n=me();act('did',{n,ok:true,c:S.g.c[n]||0})},busted(){const n=me();act('did',{n,ok:false,c:S.g.c[n]||0})},
  talk(){act('talk',{t:S.g.turn})},
