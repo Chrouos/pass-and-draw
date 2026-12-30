@@ -329,7 +329,7 @@ async function controls(browser, url) {
     await p.goto(link); await p.fill('#name', '小華'); await p.tap('form button'); await wait(p, () => L.mode === 'room', null, 'joins with the shared link'); ps.push(p); await all(() => people().length === 4, null, 'the new friend is listed');
     await tap(h, '[data-act=begin]');
     const sound = () => h.locator('dialog [data-act=mute]').getAttribute('aria-pressed'); await menu(h, 'mute'); if ((await sound()) !== 'false') bad('mute', 'the switch does not turn off');
-    await h.reload(); await wait(h, () => L.mode === 'room' && S.view === 'board', null, 'back after reload'); await h.tap('[data-act=menu]'); if ((await sound()) !== 'false') bad('mute', 'sound is on again after a reload'); await shut(h);
+    await h.reload(); await wait(h, () => L.mode === 'room' && S.view === 'board' && room.up, null, 'back and connected after reload'); // taps are refused until then await h.tap('[data-act=menu]'); if ((await sound()) !== 'false') bad('mute', 'sound is on again after a reload'); await shut(h);
     await play('task'); await tap(ps[1], '[data-act=busted]'); await all(() => [...document.querySelectorAll('.grid .av')].some((e) => /小美\s*1/.test(e.innerText)), null, '我被抓包 marks the player who pressed it'); await shot(h, 'c-busted');
     await play('spy'); const odd = await h.evaluate(() => spyInfo(S).who); await tap(ps[1], `[data-act=accuse][data-v="${odd}"]`); await tap(ps[2], '[data-act=respy]');
     await all(() => !S.g.over && document.querySelector('#hold'), null, 'a new round of 誰是臥底'); await shot(h, 'c-respy');

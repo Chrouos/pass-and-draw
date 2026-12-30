@@ -337,7 +337,8 @@ const waiting=()=>ANSWER[typeAt(S)];
 const passAt=()=>L.pass&&L.pass.k===ctx(S)?L.pass.i:0;
 const passing=()=>solo()&&S.view==='play'&&PASS[typeAt(S)]&&passAt()<S.cast.length;
 function me(){if(!solo())return L.name;if(passing())return S.cast[passAt()];if(S.view==='play'){const t=typeAt(S);if(['sing','taboo','hum'].includes(t))return star(S);if(t==='cans')return cur(S);if(waiting()){const a=answers();return live(S).find(n=>!(n in a))||L.me}}return S.cast.includes(L.me)?L.me:S.cast[0]||''}
-function act(type,o={}){const a={type,id:rand(6),k:ctx(S),at:Date.now(),...o},n=reduce(S,a);if(!n)return;n.by=L.cid;S=n;pend.push(a);save();if(room)room.pub('s',S);paint()}
+/* 斷線時不收動作：斷線超過 6 秒再連上，兩邊的紀錄只會留一邊 */
+function act(type,o={}){if(room&&!room.up){dlg.close();toast('等連線回來再按');return}const a={type,id:rand(6),k:ctx(S),at:Date.now(),...o},n=reduce(S,a);if(!n)return;n.by=L.cid;S=n;pend.push(a);save();if(room)room.pub('s',S);paint()}
 function take(o){
  if(o.v<S.v||(o.v===S.v&&(o.by<=S.by)))return;S={...blank(),...o};
  pend=pend.filter(a=>Date.now()-a.at<6000&&!S.log.includes(a.id));let redo=false;
