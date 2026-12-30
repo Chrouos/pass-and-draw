@@ -136,8 +136,11 @@ async function walk(browser, url, from, to) {
         await shot(h, `${id}-leg${leg}-question`);
         for (let q = 0; q < 3; q++) {
           const before = await h.evaluate(() => [S.round, Object.values(S.miss).reduce((a, b) => a + b, 0)]);
-          const face = ps[q].locator('.grid [data-act=point]').nth(q % 2); await face.tap(); await face.tap();
-          await all((n) => S.round === n, before[0] + 1, 'one tap moves on'); await h.waitForTimeout(550);
+          const face = ps[q].locator('.grid [data-act=point]').nth(q % 2); const at = await face.boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 3;
+          // by position: a second locator tap waits for the page and can land after the 500 ms the game guards
+          const t0 = Date.now(); await ps[q].touchscreen.tap(x, y); await ps[q].touchscreen.tap(x, y); const gap = Date.now() - t0;
+          await all((n) => S.round === n, before[0] + 1, 'one tap moves on').catch(async (e) => { throw Error(`${e.message}; both taps took ${gap} ms, round went from ${before[0]} to ${await h.evaluate(() => S.round)}`); });
+          if (process.env.GAPS) console.log(`  · double tap took ${gap} ms`); await h.waitForTimeout(550);
           if ((await h.evaluate(() => Object.values(S.miss).reduce((a, b) => a + b, 0))) !== before[1] + 1) bad('誰最可能', 'a double tap was counted twice');
         }
         await tap(ps[3], '[data-act=undo]'); await shot(h, `${id}-leg${leg}-play`);
