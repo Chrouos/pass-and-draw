@@ -60,7 +60,7 @@ input{width:100%;height:58px;padding:0 18px;border-radius:18px;border:2px solid 
 .undo{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:#ffffff14;text-align:left;width:100%}.undo span{flex:1;font-weight:900}.undo b{color:var(--yellow)}
 .chat{width:100%;padding:16px 18px;border-radius:22px;background:var(--text);color:var(--ink);text-align:left;position:relative}.chat small{font-weight:900;font-size:14px;opacity:.65}.chat b{display:block;font-size:22px;line-height:1.35;text-wrap:balance}.chat i{position:absolute;right:16px;top:14px;font-style:normal;font-weight:900;font-size:14px;text-decoration:underline}
 .tog{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 6px;font-weight:900;font-size:18px}.tog i{width:54px;height:32px;border-radius:16px;background:#ffffff2b;position:relative;transition:background .15s}.tog i:after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:12px;background:#fff;transition:transform .15s}.tog[aria-pressed=true] i{background:var(--green)}.tog[aria-pressed=true] i:after{transform:translateX(22px)}
-.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}dialog .col:has(.pick){gap:7px}.trio{display:grid;grid-template-columns:repeat(3,1fr);--s:64px}.role{color:var(--c);line-height:1.3;margin-top:4px}.ph{display:flex;align-items:center;justify-content:space-between;font-size:18px}.ph button{min-height:44px;padding:0 16px;border-radius:14px;background:#ffffff1c;font-weight:900;font-size:16px}.swap{font-size:20px}.pick .used{background:#ffffff12;color:#8a94b8}.pick .used:after{content:" ✓"}.pick .now{box-shadow:0 0 0 3px var(--panel),0 0 0 6px #fff}.pick button{min-height:46px;border-radius:16px;background:var(--c);color:var(--ink);font-weight:900;font-size:16px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}dialog .col:has(.pick){gap:7px}.trio{display:grid;grid-template-columns:repeat(3,1fr);--s:64px}.role{color:var(--c);line-height:1.3;margin-top:4px}.adj{display:grid;grid-template-columns:1fr 52px 44px 52px;align-items:center;gap:6px;--s:36px}.adj .av{flex-direction:row;justify-content:flex-start;gap:12px;font-size:18px;max-width:none}.adj>b{text-align:center;font-size:26px}.adj>button{height:46px;border-radius:14px;background:#ffffff1c;font-size:26px;font-weight:900}.adj>button:disabled{opacity:.3}.ph{display:flex;align-items:center;justify-content:space-between;font-size:18px}.ph button{min-height:44px;padding:0 16px;border-radius:14px;background:#ffffff1c;font-weight:900;font-size:16px}.swap{font-size:20px}.pick .used{background:#ffffff12;color:#8a94b8}.pick .used:after{content:" ✓"}.pick .now{box-shadow:0 0 0 3px var(--panel),0 0 0 6px #fff}.pick button{min-height:46px;border-radius:16px;background:var(--c);color:var(--ink);font-weight:900;font-size:16px}
 /* 選邊站 */
 /* 罐子 */
 .cans{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -195,10 +195,9 @@ const hit=(s,n,k=1)=>{if(s.cast.includes(n))s.miss[n]=(s.miss[n]||0)+k};
 const mark=(s,n)=>{hit(s,n);s.g.last=n};
 function setup(s){s.view='play';s.round=0;if(!s.keep)s.miss={};s.keep=false;s.drink={};s.force='';s.note='';const t=typeAt(s);
  s.g={cans:{open:{},turn:0},ito:{open:false,line:[]},ban:{c:{},feed:''},task:{c:{},feed:''},spy:{out:[],m:0},laugh:{c:0},know:{skip:0},truth:{skip:0},sing:{skip:0},taboo:{skip:0},three:{skip:0}}[t]||{};if(!s.used.includes(t))s.used.push(t)}
-function finish(s){const c=s.cast,m=c.map(n=>s.miss[n]||0).sort((a,b)=>b-a),top=m[0],cut=Math.max(1,m[Math.max(0,Math.floor(c.length/2)-1)]);
- const d=c.filter(n=>(s.miss[n]||0)>=cut),worst=d.filter(n=>s.miss[n]===top);s.drink={};
- d.forEach(n=>s.drink[n]=s.miss[n]===top&&worst.length<=c.length/2?3:1);
- s.view='result'}
+/* 記幾次喝幾口，一站最多 5 口 */
+const SIPS=5;
+function finish(s){s.drink={};s.cast.forEach(n=>{const x=Math.min(SIPS,s.miss[n]||0);if(x>0)s.drink[n]=x});s.view='result'}
 /* 回傳 false 代表這個動作已經過期，直接丟掉 */
 const DO={
  begin(s){if(s.view!=='lobby')return false;s.view='board'},
@@ -210,6 +209,7 @@ const DO={
  resume(s){if(s.view!=='result')return false;const t=typeAt(s);if(TYPES[t].k){s.re++;setup(s);return}s.view='play';s.drink={};if(t==='spy'&&s.g.over)DO.respy(s)},
  undo(s,a){const n=s.g.last;if(!n||n!==a.n)return false;s.miss[n]--;if(s.g.also)s.miss[s.g.also]--;s.g.also=s.g.feed='';if(s.g.out){s.g.out.pop();s.note=''}else if(typeAt(s)==='ban'||s.g.by)s.g.c[s.g.by||n]--;else if(typeAt(s)==='laugh')s.g.c--;s.g.last=s.g.by=''},
  call(s,a){const k=TYPES[typeAt(s)].k;if(a.n)mark(s,a.n);else s.g.last='';if(a.m)hit(s,a.m);s.g.also=a.m||'';s.g.feed=a.m?`${a.n} 和 ${a.m} 記一次`:'';if(k&&s.round+1>=k)finish(s);else s.round++;if(s.g.open)s.g={open:false,line:[]}},
+ adj(s,a){const o=s.view==='play'?s.miss:s.view==='result'?s.drink:0,x=o&&(o[a.n]||0)+a.d;if(!o||x<0||!s.cast.includes(a.n))return false;if(x)o[a.n]=x;else delete o[a.n];s.g.last=''},
  tag(s,a){if((s.miss[a.n]||0)!==a.c)return false;mark(s,a.n)},
  other(s,a){if(a.c!==s.g.skip)return false;s.g.skip++},
  respy(s){if(!s.g.over)return false;s.round++;s.note='';s.g={out:[],m:s.g.m+1}},
@@ -228,8 +228,7 @@ const DO={
   g.out.push(a.n);mark(s,a.n);s.note=`${a.n} 不是臥底，出局`;
   if(live(s).length<=2){g.over=true;g.win=true;s.cast.forEach(n=>n!==spy&&hit(s,n));s.note=`臥底 ${spy} 活到最後`}},
  laugh(s,a){if((s.miss[a.n]||0)!==a.c)return false;mark(s,a.n);s.g.c++},
- stage(s){if(!s.g.c)hit(s,jester(s));s.g.c=0;s.g.last='';s.round++},
- setd(s,a){if(s.view!=='result')return false;if(s.drink[a.n])delete s.drink[a.n];else s.drink[a.n]=1}};
+ stage(s){if(!s.g.c)hit(s,jester(s));s.g.c=0;s.g.last='';s.round++}};
 const FREE={begin:1,reset:1};
 function reduce(s,a){if(!FREE[a.type]&&a.k!==ctx(s))return null;const c=JSON.parse(JSON.stringify(s));if(DO[a.type](c,a)===false)return null;c.v=s.v+1;c.log=[...s.log,a.id].slice(-40);return c}
 
@@ -261,7 +260,7 @@ class Link{
 class Room{
  static async make(code){const r=new Room();r.code=code;
   const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits']);
-  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pass-and-draw/9'),iterations:150000},base,384));
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pass-and-draw/11'),iterations:150000},base,384));
   r.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
   r.topic='pnd1/'+Array.from(bits.slice(32),b=>b.toString(16).padStart(2,'0')).join('');return r}
  start(onMsg,onUp){this.links=BROKERS.map(u=>{const l=new Link(u,this.topic,async(sub,data)=>{
@@ -405,9 +404,9 @@ const V={
   <div class="sheet in"><div><p class="big">${S.stop<STOPS.length?`走去 ${w[0]}，約 ${GAP[S.stop]} 公尺`:w[0]}</p><h2>${T.n}</h2></div><ol>${T.r.map(q=>`<li>${q}</li>`).join('')}</ol>${w[2]?`<p class="wc">到了有廁所：${w[2]}</p>`:''}${btn(T.k?'停下來玩':'邊走邊玩','go')}</div>`},
  play(){const t=typeAt(S),T=TYPES[t],[b,f]=S.cast.includes(me())||solo()||['cans','chain','seven','ban','laugh','know','truth','three','sing'].includes(t)?(passing()?passView():GAME[t]()):['<div class="fill"><p class="say">這段路已經開始玩了</p><p class="mid mute">下一段路你就會加入</p></div>',''];
   const grid=['ban','laugh','vote','chain','seven','spy','never','sing','ito','same','task'].includes(t),a=waiting()?answers():{};
-  return `<div class="top"><div class="t"><b>${T.n}</b></div>${T.k>1?pips(T.k,S.round):''}<button class="icon swap" data-act="games" aria-label="換一個遊戲">換</button><button class="icon" data-act="menu" aria-label="選單">≡</button></div>${grid||passing()?'':`<div class="strip">${S.cast.map(n=>av(n,{badge:S.miss[n]||(n in a?'✓':''),ok:!S.miss[n],sad:S.miss[n]>0,off:(S.g.out||[]).includes(n)})).join('')}</div>`}<div class="body">${b}</div>${f?`<div class="foot">${f}</div>`:''}`},
+  return `<div class="top"><div class="t"><b>${T.n}</b></div>${T.k>1?pips(T.k,S.round):''}<button class="icon swap" data-act="marks" aria-label="加減次數">±</button><button class="icon swap" data-act="games" aria-label="換一個遊戲">換</button><button class="icon" data-act="menu" aria-label="選單">≡</button></div>${grid||passing()?'':`<div class="strip">${S.cast.map(n=>av(n,{badge:S.miss[n]||(n in a?'✓':''),ok:!S.miss[n],sad:S.miss[n]>0,off:(S.g.out||[]).includes(n)})).join('')}</div>`}<div class="body">${b}</div>${f?`<div class="foot">${f}</div>`:''}`},
  result(){const d=S.cast.filter(n=>S.drink[n]).sort((a,b)=>S.drink[b]-S.drink[a]),m=!solo()&&S.drink[me()],w=where(S.stop);
-  return `<div class="top"><div class="t"><b>${w[0]}</b></div><button class="icon" data-act="menu" aria-label="選單">≡</button></div><div class="body"><p class="say huge">${!d.length?'這次沒人喝':m?`你喝 ${m} 口`:d.length+' 個人喝'}</p><div class="grid big2">${d.map(n=>av(n,{sad:1,badge:S.drink[n]+' 口'+(isSoft(n)?'無酒精':'')})).join('')}</div></div>
+  return `<div class="top"><div class="t"><b>${w[0]}</b></div><button class="icon swap" data-act="marks" aria-label="加減口數">±</button><button class="icon" data-act="menu" aria-label="選單">≡</button></div><div class="body"><p class="say huge">${!d.length?'這次沒人喝':m?`你喝 ${m} 口`:d.length+' 個人喝'}</p>${d.length?`<p class="mid mute big">記幾次喝幾口，最多 ${SIPS} 口</p>`:''}<div class="grid big2">${d.map(n=>av(n,{sad:1,badge:S.drink[n]+' 口'+(isSoft(n)?'無酒精':'')})).join('')}</div></div>
   <div class="foot">${btn(S.stop===STOPS.length-1?'到終點了':'喝了，走去下一家','next')}${btn('還沒到，繼續玩','resume','alt')}</div>`},
  end(){const l=people().map(n=>[n,S.tally[n]||0]).sort((a,b)=>a[1]-b[1]);return `<div class="top"><div class="t"><b>到終點了</b></div><button class="icon" data-act="menu" aria-label="選單">≡</button></div><div class="body"><div class="mid" style="--s:120px">${l[0]?av(l[0][0]):''}<p class="say" style="margin-top:12px">今晚清醒王</p></div><ul class="list">${l.map(([n,t])=>`<li>${av(n)}<span>${esc(n)}</span><b>喝 ${t} 次</b></li>`).join('')}</ul><p class="mid mute">先上廁所，再走 1 公里到信義路四段看 101</p></div><div class="foot">${btn('還早，繼續玩','extra')}</div>`}};
 
@@ -436,13 +435,17 @@ function paint(){
  if(w==='who')$('#who')?.focus();
  if(fresh&&view==='board'){const n=$('#now'),b=$('#scroll');if(n)b.scrollTop=n.offsetTop-b.clientHeight/2}
  if(view!=='home')awake();
- if(view==='play')bindHold()}
+ if(view==='play')bindHold();
+ syncMarks()}
 const settle=()=>{if(dirty)paint()};
 function bindHold(){const h=$('#hold');if(!h)return;const html=h.innerHTML,t=typeAt(S);
  const text=()=>{const x=me();if(!S.cast.includes(x))return'下一關開始加入';if(t==='ban'&&solo()&&!passing())return `${S.g.last}：不能${banWord(S,S.g.last)}`;if(t==='ban')return S.cast.filter(n=>n!==x).map(n=>`${n}：不能${banWord(S,n)}`).join('\n');if(t==='task')return mission(S,x).text;if(t==='sing')return nth(S,SONG,S.round+S.g.skip);if(t==='taboo'){const w=nth(S,TABOO,S.round+S.g.skip);return `${w[0]}\n不能說：${w.slice(1).join('、')}`}if(t==='spy'){const i=spyInfo(S);return x===i.who?i.words[1]:i.words[0]}return String(itoNum(S,x))};
  const show=()=>{hold=true;h.classList.add('show');h.textContent=text();h.classList.toggle('tall',h.textContent.split('\n').length>3)},hide=()=>{if(!hold)return;hold=false;h.classList.remove('show','tall');h.innerHTML=html;settle()};
  h.onpointerdown=e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch{}show()};h.onpointerup=h.onpointercancel=hide;h.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();show()}};h.onkeyup=h.onblur=hide;h.oncontextmenu=e=>e.preventDefault()}
 const sure=(k,msg)=>{if(armed===k&&Date.now()-armedAt<2600){armed='';return true}armed=k;armedAt=Date.now();toast(msg);return false};
+const marksSheet=()=>`<div class="ph"><b>${S.view==='result'?'改喝幾口':'改次數'}</b><button data-act="close">好了</button></div>${S.cast.map(n=>{const x=(S.view==='result'?S.drink:S.miss)[n]||0;return`<div class="adj">${av(n,{sad:x>0})}<button data-act="minus" data-v="${esc(n)}" ${x?'':'disabled'} aria-label="${esc(n)} 減一次">−</button><b>${x}</b><button data-act="plus" data-v="${esc(n)}" aria-label="${esc(n)} 加一次">+</button></div>`}).join('')}`;
+/* 開著的時候，別人改了也要跟著變 */
+const syncMarks=()=>{if(!dlg.open||!dlg.querySelector('.adj'))return;if(S.view!=='play'&&S.view!=='result')return dlg.close();const t=document.createElement('template');t.innerHTML=marksSheet();morph(dlg.firstElementChild,t.content)};
 const open=h=>{dlg.innerHTML=`<div class="col">${h}</div>`;if(!dlg.open)dlg.showModal()};
 const A={
  create(){enter(rand(4),true)},
@@ -454,7 +457,7 @@ const A={
  del(n){if(P[n].s)delete P[n];else P[n].s=true;save();paint()},
  leave(){if(solo()||sure('leave','再按一次就離開'))leave()},
  menu(){const v=S.view,tog=(t,a,on)=>`<button class="tog" data-act="${a}" aria-pressed="${on}">${t}<i></i></button>`;
-  open(`${v==='play'||v==='board'?btn('跳過這段路','skip','alt'):v==='result'?btn('改誰要喝','edit','alt'):''}${solo()||v==='lobby'?'':btn('邀請或移除朋友','crew','alt')}${solo()?'':tog('我喝無酒精','soft',!!P[L.cid]?.s)}${tog('音效','mute',!L.mute)}<div class="two">${btn(solo()?'回首頁':'離開房間','leave','alt')}${btn('關閉','close')}</div>`)},
+  open(`${v==='play'||v==='board'?btn('跳過這段路','skip','alt'):''}${solo()||v==='lobby'?'':btn('邀請或移除朋友','crew','alt')}${solo()?'':tog('我喝無酒精','soft',!!P[L.cid]?.s)}${tog('音效','mute',!L.mute)}<div class="two">${btn(solo()?'回首頁':'離開房間','leave','alt')}${btn('關閉','close')}</div>`)},
  crew(){open(`<h2>房號 ${L.code}</h2>${btn('把房間傳給大家','share')}<p class="mute mid">手機沒電或先走的人，點兩下移除</p><div class="grid">${people().filter(n=>n!==L.name).map(n=>av(n,{act:'kick'})).join('')}</div>`)},
  games(){const now=typeAt(S),l=r=>`<div class="pick">${Object.keys(TYPES).filter(t=>!TYPES[t].k===r).map(t=>`<button data-act="pick" data-v="${t}" class="${t===now?'now':S.used.includes(t)?'used':''}" style="--c:${TYPES[t].c}">${TYPES[t].n}</button>`).join('')}</div>`;open(`<div class="ph"><b>邊走邊玩</b><button data-act="lucky">隨機換一個</button></div>${l(true)}<div class="ph"><b>停下來玩</b><button data-act="close">關閉</button></div>${l(false)}`)},
  lucky(){const now=typeAt(S),w=Object.keys(TYPES).filter(t=>!TYPES[t].k&&t!==now),n=w.filter(t=>!S.used.includes(t)),l=n.length?n:w;A.pick(l[Math.random()*l.length|0])},
@@ -462,8 +465,6 @@ const A={
  passed(){L.pass={k:ctx(S),i:passAt()+1};save();paint()},repass(){L.pass=null;save();paint()},
  close(){dlg.close()},mute(){L.mute=!L.mute;save();A.menu()},
  skip(){if(!sure('skip','再按一次就跳過這段路'))return;dlg.close();act('jump',{d:1})},
- edit(){open(`<h2>點一下切換誰要喝</h2><div class="grid">${S.cast.map(n=>av(n,{act:'setd',on:!!S.drink[n]})).join('')}</div>${btn('好了','close')}`)},
- setd(n){act('setd',{n});A.edit()},
  begin(){act('begin')},topic(){act('topic',{c:S.chat})},go(){tone(440,.1);act('go',{cast:people()})},next(){act('next')},resume(){act('resume')},extra(){act('extra')},respy(){act('respy')},skipq(){act('call',{n:''})},knew(){tone(700,.08);act('call',{n:''})},dunno(){tone(140,.3);buzz(60);const t=trio(S);act('call',typeAt(S)==='sing'?{n:t[1],m:t[2]}:{n:star(S)})},other(){act('other',{c:S.g.skip})},
  undo(n){act('undo',{n})},call(n){tone(140,.3);buzz(60);act('call',{n})},
  finish(){act('finish')},force(){act('force')},score(){act('score',{miss:missOf(S,answers())})},
@@ -472,6 +473,7 @@ const A={
  loser(n){tone(140,.3);buzz(60);act('loser',{n,on:!S.g.line.includes(n)})},reveal(){act('open')},
  caught(n){tone(140,.3);buzz(60);act('caught',{n,c:S.g.c[n]||0})},
  did(){const n=me();act('did',{n,ok:true,c:S.g.c[n]||0})},busted(){const n=me();act('did',{n,ok:false,c:S.g.c[n]||0})},
+ marks(){open(marksSheet())},plus(n){tone(140,.12);act('adj',{n,d:1})},minus(n){tone(520,.06);act('adj',{n,d:-1})},
  tag(n){tone(140,.3);buzz(60);act('tag',{n,c:S.miss[n]||0})},
  /* 剛換題的半秒內不收，免得連點兩下記到下一題 */
  point(n){if(Date.now()-A.pointed<500)return;A.pointed=Date.now();tone(140,.3);buzz(60);act('call',{n})},
