@@ -60,7 +60,7 @@ input{width:100%;height:58px;padding:0 18px;border-radius:18px;border:2px solid 
 .undo{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:#ffffff14;text-align:left;width:100%}.undo span{flex:1;font-weight:900}.undo b{color:var(--yellow)}
 .chat{width:100%;padding:16px 18px;border-radius:22px;background:var(--text);color:var(--ink);text-align:left;position:relative}.chat small{font-weight:900;font-size:14px;opacity:.65}.chat b{display:block;font-size:22px;line-height:1.35;text-wrap:balance}.chat i{position:absolute;right:16px;top:14px;font-style:normal;font-weight:900;font-size:14px;text-decoration:underline}
 .tog{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 6px;font-weight:900;font-size:18px}.tog i{width:54px;height:32px;border-radius:16px;background:#ffffff2b;position:relative;transition:background .15s}.tog i:after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:12px;background:#fff;transition:transform .15s}.tog[aria-pressed=true] i{background:var(--green)}.tog[aria-pressed=true] i:after{transform:translateX(22px)}
-.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pick button{min-height:54px;border-radius:16px;background:var(--c);color:var(--ink);font-weight:900;font-size:16px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}dialog .col:has(.pick){gap:7px}.trio{display:grid;grid-template-columns:repeat(3,1fr);--s:64px}.role{color:var(--c);line-height:1.3;margin-top:4px}.ph{display:flex;align-items:center;justify-content:space-between;font-size:18px}.ph button{min-height:44px;padding:0 16px;border-radius:14px;background:#ffffff1c;font-weight:900;font-size:16px}.swap{font-size:20px}.pick .used{background:#ffffff12;color:#8a94b8}.pick .used:after{content:" ✓"}.pick .now{box-shadow:0 0 0 3px var(--panel),0 0 0 6px #fff}.pick button{min-height:46px;border-radius:16px;background:var(--c);color:var(--ink);font-weight:900;font-size:16px}
 /* 選邊站 */
 .duel{flex:1;display:flex;flex-direction:column;gap:12px;min-height:330px;position:relative}
 .side{flex:1 1 0;min-height:112px;border-radius:28px;font-size:32px;font-weight:900;line-height:1.25;color:var(--ink);padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:flex-grow .7s var(--ease),transform .15s,opacity .3s}
@@ -96,7 +96,7 @@ input{width:100%;height:58px;padding:0 18px;border-radius:18px;border:2px solid 
 .fresh .in,.fresh .body{animation:up .18s ease-out both}
 .net{position:absolute;left:18px;right:18px;top:calc(64px + env(safe-area-inset-top));z-index:3;padding:8px 14px;border-radius:12px;background:var(--red);font-size:15px;font-weight:900;text-align:center}
 .toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-30px);opacity:0;background:var(--text);color:var(--ink);padding:12px 18px;border-radius:16px;font-weight:900;font-size:16px;transition:.25s var(--ease);pointer-events:none;width:max-content;max-width:88vw;z-index:20}.toast.on{opacity:1;transform:translate(-50%,0)}
-dialog{width:min(100vw,480px);max-width:none;max-height:88dvh;margin:auto auto 0;border:0;border-radius:30px 30px 0 0;background:var(--panel);color:var(--text);padding:22px 18px calc(22px + env(safe-area-inset-bottom));overflow-y:auto}dialog[open]{animation:up .15s ease-out}dialog::backdrop{background:#000a}dialog,.body{scrollbar-width:none}dialog::-webkit-scrollbar,.body::-webkit-scrollbar{display:none}
+dialog{width:min(100vw,480px);max-width:none;max-height:94dvh;margin:auto auto 0;border:0;border-radius:30px 30px 0 0;background:var(--panel);color:var(--text);padding:22px 18px calc(22px + env(safe-area-inset-bottom));overflow-y:auto}dialog[open]{animation:up .15s ease-out}dialog::backdrop{background:#000a}dialog,.body{scrollbar-width:none}dialog::-webkit-scrollbar,.body::-webkit-scrollbar{display:none}
 dialog .col{display:flex;flex-direction:column;gap:12px}
 .two{display:flex;gap:10px}.two>*{flex:1;min-width:0}
 @keyframes up{from{transform:translateY(8px);opacity:0}}@keyframes pop{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.1);opacity:1}}
@@ -139,6 +139,11 @@ const JOKE=['講一個冷笑話','模仿在場一個人','用新聞主播口氣�
 /* 有 k 的要停下來玩，玩完 k 回合就結算；沒有 k 的在路上玩，玩到走到店為止 */
 /* {t} 是被問的人，由另一個人回答 */
 const KNOW=['在場的人裡，{t} 最早認識誰？','{t} 跟你第一次見面在哪裡？','{t} 的初戀是幾歲？','{t} 的生日是幾月幾號？','{t} 最怕什麼？','{t} 手搖都點什麼？','{t} 絕對不吃什麼？','{t} 以前的綽號是什麼？','{t} 高中念哪裡？','{t} 第一份打工是什麼？','{t} 生氣的時候會怎樣？','{t} 心情不好會做什麼？','{t} 喜歡哪一型的人？','{t} 喝醉會變怎樣？','{t} 的口頭禪是什麼？','{t} 有幾個兄弟姊妹？','{t} 是什麼星座？','{t} 最喜歡的歌手是誰？','{t} 做過最丟臉的事是什麼？','{t} 最不能忍受什麼？','{t} 上一次哭是為了什麼？','{t} 最拿手的一道菜是什麼？','{t} 最想去哪個國家？','{t} 有什麼怪癖？','{t} 最會做的一件事是什麼？','{t} 跟在場的誰最常聊天？','{t} 最近迷上什麼？','{t} 的手機桌布是什麼？','{t} 睡覺有什麼習慣？','{t} 唱 KTV 必點哪一首？','{t} 說過最扯的謊是什麼？','{t} 跟你一起做過最瘋的事是什麼？'];
+const NEVER=['在捷運上睡過站','喝醉打電話給不該打的人','偷看過別人的手機','假裝生病請假','把訊息傳錯人','在路上認錯人還聊下去','一天喝超過三杯手搖','忘記好朋友的生日','偷偷喜歡過朋友喜歡的人','在 KTV 睡著','吃掉別人冰箱裡的東西','半夜傳訊息又收回','跟店員說「你也是」說錯話','為了不出門編理由','追劇追到天亮','在公共場所跌倒還裝沒事','封鎖過在場的人','把禮物轉送給別人','忘記自己把錢借給誰','喝到斷片','偷偷取消追蹤朋友','看電影看到睡著','假裝沒看到認識的人','跟前任又聯絡','一個月沒存到半毛錢','穿錯兩隻不同的襪子出門'];
+const TRUTH=['最近一次心動是什麼時候？','在場的人裡，你最晚才覺得合得來的是誰？','你現在最想傳訊息給誰？','今年對誰說過最後悔的話？','你最近一次說謊是說什麼？','手機裡最不想被看到的是哪個 App？','你最羨慕在場的誰？為什麼？','你偷偷討厭過在場的誰？','你做過最丟臉的告白是什麼？','你最近一次吃醋是為了什麼？','你有什麼事一直沒跟大家說？','今年你最想感謝誰？','你收過最爛的禮物是什麼？','你最常拿什麼理由拒絕出門？','你最怕別人知道你什麼？','如果只能帶在場一個人去旅行，你選誰？','你最近一次哭是為了什麼？','你最想刪掉哪一則貼文？','你最受不了在場誰的哪個習慣？','你花過最不值得的一筆錢是什麼？','你對誰的第一印象錯得最離譜？','你今年最想重來的一天是哪天？'];
+const THREE=['會飛的東西','台北的捷運站','超商的零食','周杰倫的歌','紅色的東西','跨年會說的話','火鍋料','會讓人遲到的理由','日本的城市','手搖飲的配料','冰箱裡的東西','卡通人物','會發出聲音的東西','罵人但不髒的話','宵夜','韓國明星','便利商店的服務','圓形的東西','夏天才會做的事','電影名字','會黏的東西','分手的理由','在廁所會做的事','跟貓有關的事'];
+const SONG=['告白氣球','小幸運','倒帶','戀愛ing','突然好想你','我難過','愛你','稻香','晴天','小情歌','離開地球表面','日不落','听媽媽的話'.replace('听','聽'),'志明與春嬌','新年快樂歌（恭喜恭喜）','兩隻老虎','生日快樂歌','小星星','天黑黑','簡單愛','倔強','說好不哭','修煉愛情','你不是真正的快樂'];
+const TABOO=[['珍珠奶茶','喝','茶','黑色'],['跨年煙火','101','看','倒數'],['悠遊卡','捷運','嗶','錢'],['鹹酥雞','炸','雞','宵夜'],['行動電源','手機','充電','沒電'],['夜市','吃','逛','晚上'],['颱風假','風','雨','上班'],['自拍','照片','手機','臉'],['機車','騎','安全帽','車'],['發票','中獎','買','號碼'],['泡麵','熱水','吃','三分鐘'],['貓','喵','動物','狗'],['地震','搖','跑','警報'],['溫泉','熱','泡','水'],['口香糖','嚼','吹','吃'],['計程車','黃色','車','司機'],['演唱會','歌手','票','唱'],['鬧鐘','起床','早上','吵'],['冷氣','熱','吹','夏天'],['宿醉','喝','酒','頭痛'],['麥當勞','漢堡','薯條','黃色'],['外送','餐','騎','送'],['雨傘','下雨','撐','濕'],['刮刮樂','錢','中','過年']];
 const TYPES={
  ban:{n:'禁語',c:'#ff6f86',r:['你的禁語只有別人看得到','誰說出口就點他']},
  vote:{n:'誰最可能',c:'#ff9d5c',r:['偷偷投給一個人','最多票的記一次']},
@@ -150,6 +155,11 @@ const TYPES={
  spy:{n:'誰是臥底',c:'#ffc933',r:['輪流形容自己的詞','投票抓出不一樣的人']},
  seven:{n:'數七',c:'#bba9ff',r:['輪流數，有 7 或 7 的倍數拍手','誰數錯就點他']},
  bw:{n:'黑白切',c:'#dfe5ff',r:['偷偷出黑或白','人少的那邊記一次']},
+ never:{n:'我從來沒有',c:'#8fd8ff',r:['看題目，偷偷選做過沒','做過的人記一次']},
+ truth:{n:'真心話',c:'#ff9fa3',r:['抽到誰，誰老實回答','不敢說就記一次']},
+ taboo:{n:'你說我猜',c:'#ffc48a',r:['形容一個詞，三個字眼不能說','說溜嘴或沒人猜到就記一次']},
+ three:{n:'五秒三個',c:'#a7e9c3',r:['五秒內說出三個','大家大聲倒數，卡住記一次']},
+ sing:{n:'耳機唱歌',c:'#d9a8ff',r:['一個人戴耳機聽別首歌，同時唱指定的歌','猜不到，唱的和猜的都記一次'],k:3},
  cans:{n:'爆氣罐',c:'#ff8126',r:['輪流開一罐','開到爆的記一次'],k:1},
  ito:{n:'默契排序',c:'#3fdc97',r:['數字不能講，只能舉例','覺得自己最小就出牌'],k:3},
  clock:{n:'盲按碼錶',c:'#7cc4ff',r:['憑感覺停在指定秒數','差最多的一半記一次'],k:3},
@@ -157,7 +167,7 @@ const TYPES={
  dice:{n:'二十一點',c:'#ff9163',r:['一直擲骰子，隨時收手','離 21 最遠或爆掉的記一次'],k:3}};
 /* 第幾段路玩什麼 */
 const LEVELS=['ban','vote','task','same','chain','laugh','spy','seven','know','ban'];
-const ANSWER={vote:1,same:1,bw:1,clock:1,react:1,dice:1};
+const ANSWER={never:1,vote:1,same:1,bw:1,clock:1,react:1,dice:1};
 
 /* ---------- 規則：全部是純函式，每支手機算出來都一樣 ---------- */
 function rng(str){let h=1779033703^str.length;for(const ch of str){h=Math.imul(h^ch.codePointAt(0),3432918353);h=h<<13|h>>>19}
@@ -177,20 +187,25 @@ const banWord=(s,n)=>{const w=shuffle(BAN,rng(seedOf(s,'ban')));return w[(s.cast
 const mission=(s,n)=>{const c=s.g.c[n]||0,k=s.cast.length,i=s.cast.indexOf(n),w=shuffle(TASK,rng(seedOf(s,'task'))),to=s.cast[(i+1+c%(k-1))%k];return{to,text:w[(i+c*k)%w.length].replace('{t}',to)}};
 const spyInfo=s=>{const r=rng(seedOf(s,'spy'+s.g.m)),w=shuffle(nth(s,SPY,s.g.m),r);return{who:s.cast[Math.floor(r()*s.cast.length)],words:w}};
 const pair=s=>{const o=order(s),n=o.length,r=s.round;return{a:o[r%n],b:o[(r+1+Math.floor(r/n)%(n-1))%n]}};
+/* 一個人上場的遊戲輪到誰 */
+const star=s=>typeAt(s)==='know'?pair(s).b:order(s)[s.round%s.cast.length];
+/* 點歌、戴耳機唱、猜 */
+const trio=s=>{const o=order(s),r=s.round;return[0,1,2].map(i=>o[(r+i)%o.length])};
 const jester=s=>order(s)[s.round%s.cast.length];
 const target=s=>5+Math.floor(rng(seedOf(s,'clock'+s.round))()*8);
 function missOf(s,a){const t=typeAt(s),e=Object.entries(a);if(!e.length)return[];
  if(t==='same'||t==='bw'){const x=e.filter(q=>q[1]===0).map(q=>q[0]),y=e.filter(q=>q[1]===1).map(q=>q[0]);if(!x.length||!y.length)return[];return x.length===y.length?(t==='same'?[...x,...y]:[]):x.length<y.length?x:y}
+ if(t==='never')return e.filter(q=>q[1]===0).map(q=>q[0]);
  if(t==='vote'){const n={};e.forEach(q=>n[q[1]]=(n[q[1]]||0)+1);const m=Math.max(...Object.values(n));return Object.keys(n).filter(q=>n[q]===m)}
  const off=x=>t==='clock'?Math.abs(x-target(s)):t==='react'?(x<0?1e9:x):x>21?1e3+x:21-x,v=e.map(q=>off(q[1])).sort((p,q)=>q-p),cut=v[Math.max(0,Math.floor(e.length/2)-1)],lo=v[v.length-1];
  return e.filter(q=>{const o=off(q[1]);return(o>=cut&&o>lo)||(t==='react'&&q[1]<0)||(t==='dice'&&q[1]>21)}).map(q=>q[0])}
 
-const blank=()=>({v:1,by:'',log:[],seed:'',stop:0,re:0,alt:0,view:'lobby',cast:[],round:0,force:'',miss:{},g:{},drink:{},tally:{},note:'',chat:0});
+const blank=()=>({v:1,by:'',log:[],seed:'',stop:0,re:0,alt:0,view:'lobby',cast:[],round:0,force:'',miss:{},g:{},drink:{},tally:{},note:'',chat:0,used:[],keep:false});
 const ctx=s=>[s.seed,s.stop,s.re,s.alt,s.view,s.round].join('|');
 const hit=(s,n,k=1)=>{if(s.cast.includes(n))s.miss[n]=(s.miss[n]||0)+k};
 const mark=(s,n)=>{hit(s,n);s.g.last=n};
-function setup(s){s.view='play';s.round=0;s.miss={};s.drink={};s.force='';s.note='';const t=typeAt(s);
- s.g={cans:{open:{},turn:0},ito:{table:[]},ban:{c:{},feed:''},task:{c:{},feed:''},spy:{phase:'talk',turn:0,out:[],m:0},laugh:{c:0},know:{skip:0}}[t]||{}}
+function setup(s){s.view='play';s.round=0;if(!s.keep)s.miss={};s.keep=false;s.drink={};s.force='';s.note='';const t=typeAt(s);
+ s.g={cans:{open:{},turn:0},ito:{table:[]},ban:{c:{},feed:''},task:{c:{},feed:''},spy:{phase:'talk',turn:0,out:[],m:0},laugh:{c:0},know:{skip:0},truth:{skip:0},sing:{skip:0},taboo:{skip:0},three:{skip:0}}[t]||{};if(!s.used.includes(t))s.used.push(t)}
 function finish(s){const c=s.cast,m=c.map(n=>s.miss[n]||0).sort((a,b)=>b-a),top=m[0],cut=Math.max(1,m[Math.max(0,Math.floor(c.length/2)-1)]);
  const d=c.filter(n=>(s.miss[n]||0)>=cut),worst=d.filter(n=>s.miss[n]===top);s.drink={};
  d.forEach(n=>s.drink[n]=s.miss[n]===top&&worst.length<=c.length/2?3:1);
@@ -201,14 +216,14 @@ const DO={
  topic(s,a){if(s.view!=='play'||a.c!==s.chat)return false;s.chat++},
  go(s,a){if(s.view!=='board')return false;s.cast=a.cast;setup(s)},
  next(s){if(s.view!=='result')return false;Object.keys(s.drink).forEach(n=>s.tally[n]=(s.tally[n]||0)+1);if(s.stop===STOPS.length-1){s.view='end';return}DO.extra(s)},
- extra(s){s.stop++;s.re=s.alt=0;s.view='board'},
- jump(s,a){if(s.stop+a.d<0)return false;s.stop+=a.d;s.re=s.alt=0;s.view='board'},
+ extra(s){s.keep=false;s.stop++;s.re=s.alt=0;s.view='board'},
+ jump(s,a){if(s.stop+a.d<0)return false;s.keep=false;s.stop+=a.d;s.re=s.alt=0;s.view='board'},
  resume(s){if(s.view!=='result')return false;const t=typeAt(s);if(TYPES[t].k){s.re++;setup(s);return}s.view='play';s.drink={};if(t==='spy'&&s.g.phase==='over')DO.respy(s)},
- undo(s,a){const n=s.g.last;if(!n||n!==a.n)return false;s.miss[n]--;if(s.g.c&&typeof s.g.c==='object')s.g.c[s.g.by||n]--;else if(typeAt(s)==='laugh')s.g.c--;s.g.last=s.g.by=''},
- call(s,a){if(a.n)mark(s,a.n);else s.g.last='';s.round++},
+ undo(s,a){const n=s.g.last;if(!n||n!==a.n)return false;s.miss[n]--;if(s.g.also)s.miss[s.g.also]--;s.g.also=s.g.feed='';if(s.g.c&&typeof s.g.c==='object')s.g.c[s.g.by||n]--;else if(typeAt(s)==='laugh')s.g.c--;s.g.last=s.g.by=''},
+ call(s,a){const k=TYPES[typeAt(s)].k;if(a.n)mark(s,a.n);else s.g.last='';if(a.m)hit(s,a.m);s.g.also=a.m||'';s.g.feed=a.m?`${a.n} 和 ${a.m} 記一次`:'';if(k&&s.round+1>=k)finish(s);else s.round++},
  other(s,a){if(a.c!==s.g.skip)return false;s.g.skip++},
  respy(s){if(s.g.phase!=='over')return false;s.round++;s.note='';s.g={phase:'talk',turn:0,out:[],m:s.g.m+1}},
- pick(s,a){if(!TYPES[a.t])return false;s.alt=a.t;s.re++;s.view='board'},
+ pick(s,a){if(!TYPES[a.t])return false;if(s.view==='result')return false;s.keep=s.keep||s.view==='play';s.alt=a.t;s.re++;s.view='board'},
  reset(s){const v=s.v,l=s.log;Object.assign(s,blank(),{v,log:l,seed:rand(6),view:'board'})},
  finish(s){if(s.view!=='play')return false;finish(s)},
  force(s){s.force=ctx(s)},
@@ -260,7 +275,7 @@ class Link{
 class Room{
  static async make(code){const r=new Room();r.code=code;
   const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits']);
-  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pass-and-draw/3'),iterations:150000},base,384));
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pass-and-draw/5'),iterations:150000},base,384));
   r.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
   r.topic='pnd1/'+Array.from(bits.slice(32),b=>b.toString(16).padStart(2,'0')).join('');return r}
  start(onMsg,onUp){this.links=BROKERS.map(u=>{const l=new Link(u,this.topic,async(sub,data)=>{
@@ -277,7 +292,7 @@ class Room{
 /* ---------- 狀態 ----------
    S 全房共用；P 每個人各寫各的；L 只在這支手機。
    兩個人同時按時，版本號大的贏，輸的那個動作會在新狀態上自動重做。 */
-const KEY='pass-and-draw-4',$=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
+const KEY='pass-and-draw-5',$=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rand=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>ABC[b%31]).join('');
 const newS=()=>({...blank(),seed:rand(6)});
@@ -291,7 +306,7 @@ const pubMe=only=>room&&room.pub('p/'+L.cid,P[L.cid],only);
 const answers=()=>{const k=ctx(S),o={},ok=live(S);Object.values(P).forEach(p=>{if(p.r&&p.r.k===k&&ok.includes(p.n)&&!(p.n in o))o[p.n]=p.r.x});return o};
 const ready=a=>S.force===ctx(S)||Object.keys(a).length>=live(S).length;
 const waiting=()=>{const t=typeAt(S);return ANSWER[t]||(t==='spy'&&S.g.phase==='vote')};
-function me(){if(!solo())return L.name;if(S.view==='play'){const t=typeAt(S);if(t==='cans'||(t==='spy'&&S.g.phase==='talk'))return cur(S);if(waiting()){const a=answers();return live(S).find(n=>!(n in a))||L.me}}return S.cast.includes(L.me)?L.me:S.cast[0]||''}
+function me(){if(!solo())return L.name;if(S.view==='play'){const t=typeAt(S);if(t==='sing'||t==='taboo')return star(S);if(t==='cans'||(t==='spy'&&S.g.phase==='talk'))return cur(S);if(waiting()){const a=answers();return live(S).find(n=>!(n in a))||L.me}}return S.cast.includes(L.me)?L.me:S.cast[0]||''}
 function act(type,o={}){const a={type,id:rand(6),k:ctx(S),at:Date.now(),...o},n=reduce(S,a);if(!n)return;n.by=L.cid;S=n;pend.push(a);save();if(room)room.pub('s',S);paint()}
 function take(o){
  if(o.v<S.v||(o.v===S.v&&(o.by<=S.by)))return;S={...blank(),...o};
@@ -354,6 +369,9 @@ const duel=(a,m,done,A,B,ca,cb)=>{const x=me(),pick=n=>Object.keys(a).filter(q=>
  return `<div class="duel">${side(0,A,ca)}${done?'':'<span class="vs">VS</span>'}${side(1,B,cb)}</div>`};
 const secret=l=>`<button class="hold" id="hold">按住偷看<br><small class="small">${l}</small></button>`;
 const pickMe=()=>solo()?`<div class="strip" style="padding-left:0">${S.cast.map(n=>av(n,{act:'me',on:n===me()})).join('')}</div>`:'';
+const judge2=(y,n)=>`<div class="two">${btn(y,'knew')}${btn(n,'dunno','alt')}</div>${undo()}`;
+const one=(who,tag,q,y,n)=>[`<div class="mid"><p class="say huge">${who}</p></div><button class="chat" data-act="other"><small>${tag}</small><b>${q}</b><i>換一題</i></button>${judge2(y,n)}`,arrive()];
+const act1=(verb,what)=>{const n=star(S),my=n===me();return[`<div class="mid"><p class="say huge">${my&&!solo()?`換你${verb}`:`${esc(n)} ${verb}`}</p><p class="mute big">${my&&!solo()?'別讓人看到你的手機':'大家一起猜'}</p></div>${my?secret(`只有你能看${what}`)+btn('太難，換一個','other','alt'):''}${judge2('有人猜到','沒人猜到')}`,arrive()]};
 const GAME={
  cans(){const g=S.g,b=bombs(S),left=b.filter(i=>g.open[i]===undefined).length,n=cur(S),my=n===me();
   return[`<div class="mid"><p class="mute big">還有 ${left} 罐會爆</p><p class="say">${g.over?'全部爆完了！':my?'輪到你，開一罐':`${esc(n)} 正在選`}</p></div><div class="cans">${Array.from({length:12},(_,i)=>{const o=g.open[i];return o!==undefined?`<button class="can open ${b.includes(i)?'boom':''}" disabled>${b.includes(i)?'爆！<br>':''}${esc(o)}</button>`:`<button class="can" style="--k:${['#1b9e63','#d8433f','#2a6fd6','#e08a1c'][i%4]}" data-act="can" data-v="${i}" ${my&&!g.over?'':'disabled'} aria-label="第 ${i+1} 罐">${i+1}</button>`}).join('')}</div>`,g.over?btn('看誰要喝','finish'):'']},
@@ -372,7 +390,12 @@ const GAME={
   const strip=S.cast.map((n,q)=>av(n,{act:g.phase==='vote'&&!d&&!dead&&!g.out.includes(n)?'ans':'',v:JSON.stringify(n),off:g.out.includes(n),on:g.phase==='talk'?n===cur(S):a[x]===n,badge:d?(Object.values(a).filter(p=>p===n).length||''):'',cls:'pop',i:q})).join('');
   return[`${S.note?`<p class="mid big in">${esc(S.note)}</p>`:''}<p class="say">${g.phase==='talk'?`${cur(S)===x&&!solo()?'輪到你':esc(cur(S))+' '}用一句話形容`:d?'開票':solo()?`${esc(x)} 投給誰？`:dead?'你出局了，看他們投':'誰是臥底？'}</p>${g.phase==='talk'&&!dead?secret('看你的詞'):''}<div class="grid">${strip}</div>${g.phase==='vote'&&!d?progress(a):''}`,
    g.phase==='talk'?btn(cur(S)===x?'我講完了':`${esc(cur(S))} 講完了`,'talk')+arrive():d?btn('公布','judge')+arrive():waitFoot(a)]},
- know(){const p=pair(S);return[`<div class="mid"><p class="say huge">${esc(p.b)} 回答</p></div><button class="chat" data-act="other"><small>${esc(p.a)} 說了算</small><b>${nth(S,KNOW,S.round+S.g.skip).replace('{t}',esc(p.a))}</b><i>換一題</i></button><div class="two">${btn('答對了','knew')}${btn('答不出來','dunno','alt')}</div>${undo()}`,arrive()]},
+ know(){const p=pair(S);return one(`${esc(p.b)} 回答`,`${esc(p.a)} 說了算`,nth(S,KNOW,S.round+S.g.skip).replace('{t}',esc(p.a)),'答對了','答不出來')},
+ truth(){return one(`${esc(star(S))} 老實說`,'真心話',nth(S,TRUTH,S.round+S.g.skip),'說了','不敢說')},
+ three(){return one(`${esc(star(S))} 快說`,'五秒內說出三個',nth(S,THREE,S.round+S.g.skip),'說出來了','卡住了')},
+ sing(){const[a,b,c]=trio(S),x=me(),in2=x===a||x===b,l=(n,t)=>`<div class="mid">${av(n)}<p class="big role">${t}</p></div>`;return[`<div class="trio">${l(a,'點歌')}${l(b,'戴耳機唱')}${l(c,'猜')}</div>${in2?secret(solo()?'給點歌和唱的人看歌名':'只有點歌和唱的人能看')+btn('換一首','other','alt'):`<p class="table mid big">${x===c?'仔細聽，猜他在唱哪首':'看戲，不要講出答案'}</p>`}${judge2('猜到了','猜不到')}`,'']},
+ taboo(){return act1('形容','詞和不能說的字')},
+ never(){const a=answers(),d=ready(a),m=d?missOf(S,a):[];return[`${whoHas()}<div class="mid"><p class="mute big">我從來沒有</p><p class="big" style="font-size:24px">${nth(S,NEVER,S.round)}</p></div>${duel(a,m,d,'做過','沒做過','a','b')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
  chain(){return[`<div class="mid"><p class="mute big">從 ${esc(order(S)[S.round%S.cast.length])} 開始接</p><p class="say huge">${nth(S,CHAIN,S.round)}</p></div>${faces('call')}${undo()}`,btn('換一題','skipq','alt')+arrive()]},
  seven(){return[`<div class="mid"><p class="mute big">從 ${esc(order(S)[S.round%S.cast.length])} 開始數</p><p class="say huge">1、2、3…</p><p class="big">7、14、17、21 都要拍手</p></div>${faces('call')}${undo()}`,arrive()]},
  laugh(){const j=jester(S);return[`<div class="mid"><p class="mute big">${esc(j)} 表演</p><p class="say">${nth(S,JOKE,S.round)}</p></div>${faces('laugh',S.cast.filter(n=>n!==j))}${undo()}`,btn(S.g.c?'換下一個人':'沒人笑，換下一個人','stage')+arrive()]}};
@@ -388,13 +411,13 @@ const V={
  setup(){const p=people();return `<div class="top"><button class="icon" data-act="leave" aria-label="回首頁">‹</button><div class="t"><b>一支手機輪流看</b></div></div><div class="body"><form data-form="add"><input id="who" maxlength="10" placeholder="輸入名字" aria-label="玩家名字" autocomplete="off"><button class="btn">加入</button></form><p class="mute">3 到 12 人。點角色切換無酒精，再點一次移除。</p><div class="grid">${p.map((n,i)=>av(n,{act:'del',badge:isSoft(n)?'無酒':'',ok:1,i})).join('')}</div></div><div class="foot"><button class="btn" data-act="begin" ${p.length<3?'disabled':''}>出發</button></div>`},
  board(){const N=Math.max(STOPS.length,S.stop+1),H=96,X=[24,50,76,50],pt=i=>[X[i%4],i*H+50],t=typeAt(S),T=TYPES[t],w=where(S.stop);
   const line=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>pt(a+i)).map(([x,y],i)=>(i?'L':'M')+x+' '+y).join('');
-  return `<div class="top"><div class="t"><span class="small mute">${solo()?'輪流看':`房號 ${L.code}`}</span><b>第 ${S.stop+1} 段</b></div><button class="icon" data-act="menu" aria-label="選單">≡</button></div>
+  return `<div class="top"><div class="t"><span class="small mute">${solo()?'輪流看':`房號 ${L.code}`}</span><b>第 ${S.stop+1} 段</b></div><button class="icon swap" data-act="games" aria-label="換一個遊戲">換</button><button class="icon" data-act="menu" aria-label="選單">≡</button></div>
   <div class="body" id="scroll"><div class="board" style="height:${N*H+20}px"><svg viewBox="0 0 100 ${N*H+20}" preserveAspectRatio="none" aria-hidden="true"><path d="${line(0,N-1)}" fill="none" stroke="#34406e" stroke-width="10" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-dasharray="2 16" stroke-linecap="round"/><path d="${line(0,S.stop)}" fill="none" stroke="#1fd58c" stroke-width="10" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>
   ${Array.from({length:N},(_,i)=>{const[x,y]=pt(i),q=where(i);return `<div class="node ${i<S.stop?'done':i===S.stop?'now':''}" ${i===S.stop?'id="now"':''} style="left:${x}%;top:${y}px;--b:${T.c}">${i<S.stop?'✓':i+1}<p class="${x>60?'l':'r'}"><b>${TYPES[typeAt(S,i)].n}</b>${q[0]}</p></div>`}).join('')}</div></div>
   <div class="sheet in"><div><p class="big">${S.stop<STOPS.length?`走去 ${w[0]}，約 ${GAP[S.stop]} 公尺`:w[0]}</p><h2>${T.n}</h2></div><ol><li>${T.r[0]}</li><li>${T.r[1]}</li></ol>${w[2]?`<p class="wc">到了有廁所：${w[2]}</p>`:''}${btn(T.k?'停下來玩':'邊走邊玩','go')}</div>`},
- play(){const t=typeAt(S),T=TYPES[t],[b,f]=S.cast.includes(me())||solo()||['cans','chain','seven','ban','laugh','know'].includes(t)?GAME[t]():['<div class="fill"><p class="say">這段路已經開始玩了</p><p class="mid mute">下一段路你就會加入</p></div>',''];
-  const grid=['ban','laugh','vote','chain','seven','spy'].includes(t),a=waiting()?answers():{};
-  return `<div class="top"><div class="t"><b>${T.n}</b></div>${T.k>1?pips(T.k,S.round):''}<button class="icon" data-act="menu" aria-label="選單">≡</button></div>${grid?'':`<div class="strip">${S.cast.map(n=>av(n,{badge:S.miss[n]||(n in a?'✓':''),ok:!S.miss[n],sad:S.miss[n]>0,off:(S.g.out||[]).includes(n)})).join('')}</div>`}<div class="body">${b}</div>${f?`<div class="foot">${f}</div>`:''}`},
+ play(){const t=typeAt(S),T=TYPES[t],[b,f]=S.cast.includes(me())||solo()||['cans','chain','seven','ban','laugh','know','truth','three','sing'].includes(t)?GAME[t]():['<div class="fill"><p class="say">這段路已經開始玩了</p><p class="mid mute">下一段路你就會加入</p></div>',''];
+  const grid=['ban','laugh','vote','chain','seven','spy','never','sing'].includes(t),a=waiting()?answers():{};
+  return `<div class="top"><div class="t"><b>${T.n}</b></div>${T.k>1?pips(T.k,S.round):''}<button class="icon swap" data-act="games" aria-label="換一個遊戲">換</button><button class="icon" data-act="menu" aria-label="選單">≡</button></div>${grid?'':`<div class="strip">${S.cast.map(n=>av(n,{badge:S.miss[n]||(n in a?'✓':''),ok:!S.miss[n],sad:S.miss[n]>0,off:(S.g.out||[]).includes(n)})).join('')}</div>`}<div class="body">${b}</div>${f?`<div class="foot">${f}</div>`:''}`},
  result(){const d=S.cast.filter(n=>S.drink[n]).sort((a,b)=>S.drink[b]-S.drink[a]),m=!solo()&&S.drink[me()],w=where(S.stop);
   return `<div class="top"><div class="t"><b>${w[0]}</b></div><button class="icon" data-act="menu" aria-label="選單">≡</button></div><div class="body"><p class="say huge">${!d.length?'這次沒人喝':m?`你喝 ${m} 口`:d.length+' 個人喝'}</p><div class="grid big2">${d.map(n=>av(n,{sad:1,badge:S.drink[n]+' 口'+(isSoft(n)?'無酒精':'')})).join('')}</div></div>
   <div class="foot">${btn(S.stop===STOPS.length-1?'到終點了':'喝了，走去下一家','next')}${btn('還沒到，繼續玩','resume','alt')}</div>`},
@@ -428,7 +451,7 @@ function paint(){
  if(view==='play')bindHold()}
 const settle=()=>{if(dirty)paint()};
 function bindHold(){const h=$('#hold');if(!h)return;const html=h.innerHTML,t=typeAt(S);
- const text=()=>{const x=me();if(!S.cast.includes(x))return'下一關開始加入';if(t==='ban')return S.cast.filter(n=>n!==x).map(n=>`${n}：${banWord(S,n)}`).join('\n');if(t==='task')return mission(S,x).text;if(t==='spy'){const i=spyInfo(S);return x===i.who?i.words[1]:i.words[0]}return itoLeft(S,x).join('、')||'出完了'};
+ const text=()=>{const x=me();if(!S.cast.includes(x))return'下一關開始加入';if(t==='ban')return S.cast.filter(n=>n!==x).map(n=>`${n}：${banWord(S,n)}`).join('\n');if(t==='task')return mission(S,x).text;if(t==='sing')return nth(S,SONG,S.round+S.g.skip);if(t==='taboo'){const w=nth(S,TABOO,S.round+S.g.skip);return `${w[0]}\n不能說：${w.slice(1).join('、')}`}if(t==='spy'){const i=spyInfo(S);return x===i.who?i.words[1]:i.words[0]}return itoLeft(S,x).join('、')||'出完了'};
  const show=()=>{hold=true;h.classList.add('show');h.textContent=text()},hide=()=>{if(!hold)return;hold=false;h.classList.remove('show');h.innerHTML=html;settle()};
  h.onpointerdown=e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch{}show()};h.onpointerup=h.onpointercancel=hide;h.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();show()}};h.onkeyup=h.onblur=hide;h.oncontextmenu=e=>e.preventDefault()}
 const sure=(k,msg)=>{if(armed===k&&Date.now()-armedAt<2600){armed='';return true}armed=k;armedAt=Date.now();toast(msg);return false};
@@ -443,15 +466,16 @@ const A={
  del(n){if(P[n].s)delete P[n];else P[n].s=true;save();paint()},
  leave(){if(solo()||sure('leave','再按一次就離開'))leave()},
  menu(){const v=S.view,tog=(t,a,on)=>`<button class="tog" data-act="${a}" aria-pressed="${on}">${t}<i></i></button>`;
-  open(`${v==='play'||v==='board'?btn('換一個遊戲','games','alt')+btn('跳過這段路','skip','alt'):v==='result'?btn('改誰要喝','edit','alt'):''}${solo()||v==='lobby'?'':btn('邀請或移除朋友','crew','alt')}${solo()?'':tog('我喝無酒精','soft',!!P[L.cid]?.s)}${tog('音效','mute',!L.mute)}<div class="two">${btn(solo()?'回首頁':'離開房間','leave','alt')}${btn('關閉','close')}</div>`)},
+  open(`${v==='play'||v==='board'?btn('跳過這段路','skip','alt'):v==='result'?btn('改誰要喝','edit','alt'):''}${solo()||v==='lobby'?'':btn('邀請或移除朋友','crew','alt')}${solo()?'':tog('我喝無酒精','soft',!!P[L.cid]?.s)}${tog('音效','mute',!L.mute)}<div class="two">${btn(solo()?'回首頁':'離開房間','leave','alt')}${btn('關閉','close')}</div>`)},
  crew(){open(`<h2>房號 ${L.code}</h2>${btn('把房間傳給大家','share')}<p class="mute mid">手機沒電或先走的人，點兩下移除</p><div class="grid">${people().filter(n=>n!==L.name).map(n=>av(n,{act:'kick'})).join('')}</div>`)},
- games(){const l=r=>`<div class="pick">${Object.keys(TYPES).filter(t=>!TYPES[t].k===r).map(t=>`<button data-act="pick" data-v="${t}" style="--c:${TYPES[t].c}">${TYPES[t].n}</button>`).join('')}</div>`;open(`<p class="big">邊走邊玩</p>${l(true)}<p class="big">停下來玩</p>${l(false)}`)},
+ games(){const now=typeAt(S),l=r=>`<div class="pick">${Object.keys(TYPES).filter(t=>!TYPES[t].k===r).map(t=>`<button data-act="pick" data-v="${t}" class="${t===now?'now':S.used.includes(t)?'used':''}" style="--c:${TYPES[t].c}">${TYPES[t].n}</button>`).join('')}</div>`;open(`<div class="ph"><b>邊走邊玩</b><button data-act="lucky">隨機換一個</button></div>${l(true)}<div class="ph"><b>停下來玩</b><button data-act="close">關閉</button></div>${l(false)}`)},
+ lucky(){const now=typeAt(S),w=Object.keys(TYPES).filter(t=>!TYPES[t].k&&t!==now),n=w.filter(t=>!S.used.includes(t)),l=n.length?n:w;A.pick(l[Math.random()*l.length|0])},
  pick(t){dlg.close();act('pick',{t})},
  close(){dlg.close()},mute(){L.mute=!L.mute;save();A.menu()},
  skip(){if(!sure('skip','再按一次就跳過這段路'))return;dlg.close();act('jump',{d:1})},
  edit(){open(`<h2>點一下切換誰要喝</h2><div class="grid">${S.cast.map(n=>av(n,{act:'setd',on:!!S.drink[n]})).join('')}</div>${btn('好了','close')}`)},
  setd(n){act('setd',{n});A.edit()},
- begin(){act('begin')},topic(){act('topic',{c:S.chat})},go(){tone(440,.1);act('go',{cast:people()})},next(){act('next')},resume(){act('resume')},extra(){act('extra')},respy(){act('respy')},skipq(){act('call',{n:''})},knew(){tone(700,.08);act('call',{n:''})},dunno(){tone(140,.3);buzz(60);act('call',{n:pair(S).b})},other(){act('other',{c:S.g.skip})},
+ begin(){act('begin')},topic(){act('topic',{c:S.chat})},go(){tone(440,.1);act('go',{cast:people()})},next(){act('next')},resume(){act('resume')},extra(){act('extra')},respy(){act('respy')},skipq(){act('call',{n:''})},knew(){tone(700,.08);act('call',{n:''})},dunno(){tone(140,.3);buzz(60);const t=trio(S);act('call',typeAt(S)==='sing'?{n:t[1],m:t[2]}:{n:star(S)})},other(){act('other',{c:S.g.skip})},
  undo(n){act('undo',{n})},call(n){tone(140,.3);buzz(60);act('call',{n})},
  finish(){act('finish')},force(){act('force')},score(){act('score',{miss:missOf(S,answers())})},
  me(n){L.me=n;save();paint()},
