@@ -19,6 +19,13 @@ Then open the dev server and edit `slides/getting-started/index.tsx`, or create 
 | `pnpm build` | Build a static bundle you can deploy. |
 | `pnpm preview` | Preview the built bundle locally. |
 
+## 路過就抽
+
+- Phone game: `game/index.html`, live at https://chrouos.github.io/pass-and-draw/
+- Slides: `slides/nye-drink-run`, live at https://chrouos.github.io/pass-and-draw/deck/s/nye-drink-run
+
+Pushing to `main` publishes both. Check a change first with `node .claude/skills/verify-pass-and-draw/scripts/verify.mjs all`.
+
 ## Authoring a slide
 
 ```tsx

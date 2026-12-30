@@ -1,0 +1,30 @@
+# Playing while walking
+
+Each of the ten legs has a game that runs until the group reaches the store. There the people who lost most drink.
+
+## Sub-features
+
+- `legs` in the order of `LEVELS`, `secrets`, `undo`, `settle`, `resume`, `end`.
+
+## How to get to it (user POV)
+
+- 出發 in the lobby, then 邊走邊玩. Press 走到店了，結算 at the store and 喝了，走去下一家 after.
+
+## Driving it with verify.mjs
+
+`verify.mjs game` plays all ten legs, with a different phone pressing each step.
+
+- **Secrets.** Hold `#hold`. In 禁語 a player's own word must be missing. In 誰是臥底 exactly one phone has a different word. Releasing hides it.
+- **Catch and undo.** Tap a face or `[data-act=did]`, then `[data-act=undo]`. The badge goes down.
+- **熟不熟.** One player answers about another, who judges. `[data-act=knew]`, `[data-act=dunno]`, and `[data-act=other]` to skip. The two names must differ.
+- **Pointing.** In 誰最可能 everyone points in person and one phone taps `[data-act=point]`; that marks and moves on. In 誰是臥底 one tap on `[data-act=accuse]` settles it, and a wrong one can be undone. There are no turn buttons.
+- **Shouting.** In 心有靈犀 and 我從來沒有 people shout or raise hands, and any phone taps the losers with `[data-act=tag]`.
+- **Design rule.** Everyone is standing together. A phone only deals questions and secrets, times things, and records who drinks. Do not add buttons for what people can say or point at.
+- **Settle.** `[data-act=finish]`. Every phone lists the same drinkers. `[data-act=resume]` goes back to the game.
+- **Proof.** `game-03` to `game-12` and `game-99-end`.
+
+## Gotchas
+
+- With one phone, 禁語, 秘密任務, 誰是臥底 and 默契數字 first pass the phone round: `手機給 <name>`, `#hold`, `[data-act=passed]`. After a catch, `#hold` shows only the caught player's new item.
+- 禁語 appears twice. The second time deals other words.
+- Two people acting at the same moment is legitimate. One change may be replayed on top of the other.

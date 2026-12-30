@@ -1,0 +1,31 @@
+# Changing game and the menu
+
+The 換遊戲 button in the header opens a list of every game. Played games turn grey but can be picked again. The ≡ button skips a leg, invites or removes friends, and holds the switches.
+
+## Sub-features
+
+- `games` list, `lucky` random pick, `menu`, `crew`, and `marks` during a game and on the result screen.
+- Spare games: 我從來沒有, 真心話, 你說我猜, 五秒三個, 耳機唱歌, 爆氣罐, 默契數字, 盲按碼錶, 反應王, 二十一點.
+
+## How to get to it (user POV)
+
+- Press 換遊戲 on the route screen or during a game, then a game or 隨機換一個.
+- Press ≡ on any screen after the lobby.
+
+## Driving it with verify.mjs
+
+`verify.mjs game` plays every spare game in two rooms on 375x580 phones with long names.
+
+- **Pick.** `[data-act=games]`, `[data-act=pick][data-v=<type>]`, `[data-act=go]`, play to the result.
+- **Mid-leg change.** Give someone a mark, change game, and start. The mark must still be there.
+- **Grey and random.** Played games have class `used`. `[data-act=lucky]` must give one that is not grey.
+- **Secrets.** In 你說我猜 only the performer's phone has `#hold`. In 耳機唱歌 the picker and the singer have it, the guesser does not.
+- **默契數字.** Each phone holds one number. `[data-act=reveal]` shows all of them, then `[data-act=loser]` toggles who drinks.
+- **Counts.** `[data-act=marks]` opens every player's count during any game. `[data-act=plus]` and `[data-act=minus]` change it, and open sheets on other phones follow.
+- **Proof.** `game-menu*` and `game-x-*`.
+
+## Gotchas
+
+- The 換遊戲 button is not on the result screen. One can per store is split in proportion to the marks; if nobody lost, everyone shares it. People on 無酒精 are left out of the can.
+- A loss adds 1 to `S.max` marks at random. Set 固定 1 in the ≡ menu before asserting counts.
+- Picking a game while someone else presses start is a race. Wait for the pick to arrive.
