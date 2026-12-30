@@ -147,13 +147,13 @@ const SONG=['告白氣球','小幸運','倒帶','戀愛ing','突然好想你','�
 const TABOO=[['珍珠奶茶','喝','茶','黑色'],['跨年煙火','101','看','倒數'],['悠遊卡','捷運','嗶','錢'],['鹹酥雞','炸','雞','宵夜'],['行動電源','手機','充電','沒電'],['夜市','吃','逛','晚上'],['颱風假','風','雨','上班'],['自拍','照片','手機','臉'],['機車','騎','安全帽','車'],['發票','中獎','買','號碼'],['泡麵','熱水','吃','三分鐘'],['貓','喵','動物','狗'],['地震','搖','跑','警報'],['溫泉','熱','泡','水'],['口香糖','嚼','吹','吃'],['計程車','黃色','車','司機'],['演唱會','歌手','票','唱'],['鬧鐘','起床','早上','吵'],['冷氣','熱','吹','夏天'],['宿醉','喝','酒','頭痛'],['麥當勞','漢堡','薯條','黃色'],['外送','餐','騎','送'],['雨傘','下雨','撐','濕'],['刮刮樂','錢','中','過年']];
 const TYPES={
  ban:{n:'禁語',c:'#ff6f86',r:['每人有一句話不能說，或一個動作不能做','只有別人知道，誰犯了就點他']},
- vote:{n:'誰最可能',c:'#ff9d5c',r:['偷偷投給一個人','最多票的記一次']},
+ vote:{n:'誰最可能',c:'#ff9d5c',r:['看題目，數到三一起指人','被最多人指的記一次']},
  know:{n:'熟不熟',c:'#b4e66e',r:['抽一題，問你懂不懂朋友','答不出來就記一次']},
  task:{n:'秘密任務',c:'#ff9cc4',r:['偷偷讓目標中計','被抓包就算自己的']},
  same:{n:'心有靈犀',c:'#5fe0cb',r:['二選一，偷偷選','人少的那邊記一次']},
  chain:{n:'大聲接龍',c:'#ffd95e',r:['照順序大聲接，不能重複','誰卡住就點他']},
  laugh:{n:'不准笑',c:'#ffa8cf',r:['一個人邊走邊搞笑','誰笑了就點他']},
- spy:{n:'誰是臥底',c:'#ffc933',r:['輪流形容自己的詞','投票抓出不一樣的人']},
+ spy:{n:'誰是臥底',c:'#ffc933',r:['輪流形容自己的詞','一起指出詞不一樣的人']},
  seven:{n:'數七',c:'#bba9ff',r:['輪流數，有 7 或 7 的倍數拍手','誰數錯就點他']},
  bw:{n:'黑白切',c:'#dfe5ff',r:['偷偷出黑或白','人少的那邊記一次']},
  never:{n:'我從來沒有',c:'#8fd8ff',r:['看題目，偷偷選做過沒','做過的人記一次']},
@@ -168,7 +168,7 @@ const TYPES={
  dice:{n:'二十一點',c:'#ff9163',r:['一直擲骰子，隨時收手','離 21 最遠或爆掉的記一次'],k:3}};
 /* 第幾段路玩什麼 */
 const LEVELS=['ban','vote','task','same','chain','laugh','spy','seven','know','ban'];
-const ANSWER={never:1,vote:1,same:1,bw:1,clock:1,react:1,dice:1};
+const ANSWER={never:1,same:1,bw:1,clock:1,react:1,dice:1};
 
 /* ---------- 規則：全部是純函式，每支手機算出來都一樣 ---------- */
 function rng(str){let h=1779033703^str.length;for(const ch of str){h=Math.imul(h^ch.codePointAt(0),3432918353);h=h<<13|h>>>19}
@@ -197,7 +197,6 @@ const target=s=>5+Math.floor(rng(seedOf(s,'clock'+s.round))()*8);
 function missOf(s,a){const t=typeAt(s),e=Object.entries(a);if(!e.length)return[];
  if(t==='same'||t==='bw'){const x=e.filter(q=>q[1]===0).map(q=>q[0]),y=e.filter(q=>q[1]===1).map(q=>q[0]);if(!x.length||!y.length)return[];return x.length===y.length?(t==='same'?[...x,...y]:[]):x.length<y.length?x:y}
  if(t==='never')return e.filter(q=>q[1]===0).map(q=>q[0]);
- if(t==='vote'){const n={};e.forEach(q=>n[q[1]]=(n[q[1]]||0)+1);const m=Math.max(...Object.values(n));return Object.keys(n).filter(q=>n[q]===m)}
  const off=x=>t==='clock'?Math.abs(x-target(s)):t==='react'?(x<0?1e9:x):x>21?1e3+x:21-x,v=e.map(q=>off(q[1])).sort((p,q)=>q-p),cut=v[Math.max(0,Math.floor(e.length/2)-1)],lo=v[v.length-1];
  return e.filter(q=>{const o=off(q[1]);return(o>=cut&&o>lo)||(t==='react'&&q[1]<0)||(t==='dice'&&q[1]>21)}).map(q=>q[0])}
 
@@ -222,6 +221,7 @@ const DO={
  resume(s){if(s.view!=='result')return false;const t=typeAt(s);if(TYPES[t].k){s.re++;setup(s);return}s.view='play';s.drink={};if(t==='spy'&&s.g.phase==='over')DO.respy(s)},
  undo(s,a){const n=s.g.last;if(!n||n!==a.n)return false;s.miss[n]--;if(s.g.also)s.miss[s.g.also]--;s.g.also=s.g.feed='';if(s.g.c&&typeof s.g.c==='object')s.g.c[s.g.by||n]--;else if(typeAt(s)==='laugh')s.g.c--;s.g.last=s.g.by=''},
  call(s,a){const k=TYPES[typeAt(s)].k;if(a.n)mark(s,a.n);else s.g.last='';if(a.m)hit(s,a.m);s.g.also=a.m||'';s.g.feed=a.m?`${a.n} 和 ${a.m} 記一次`:'';if(k&&s.round+1>=k)finish(s);else s.round++},
+ tag(s,a){if((s.miss[a.n]||0)!==a.c)return false;mark(s,a.n)},
  other(s,a){if(a.c!==s.g.skip)return false;s.g.skip++},
  respy(s){if(s.g.phase!=='over')return false;s.round++;s.note='';s.g={phase:'talk',turn:0,out:[],m:s.g.m+1}},
  pick(s,a){if(!TYPES[a.t])return false;if(s.view==='result')return false;s.keep=s.keep||s.view==='play';s.alt=a.t;s.re++;s.view='board'},
@@ -276,7 +276,7 @@ class Link{
 class Room{
  static async make(code){const r=new Room();r.code=code;
   const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits']);
-  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pass-and-draw/6'),iterations:150000},base,384));
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pass-and-draw/7'),iterations:150000},base,384));
   r.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
   r.topic='pnd1/'+Array.from(bits.slice(32),b=>b.toString(16).padStart(2,'0')).join('');return r}
  start(onMsg,onUp){this.links=BROKERS.map(u=>{const l=new Link(u,this.topic,async(sub,data)=>{
@@ -306,7 +306,9 @@ const isSoft=n=>Object.values(P).some(p=>p.n===n&&p.s);
 const pubMe=only=>room&&room.pub('p/'+L.cid,P[L.cid],only);
 const answers=()=>{const k=ctx(S),o={},ok=live(S);Object.values(P).forEach(p=>{if(p.r&&p.r.k===k&&ok.includes(p.n)&&!(p.n in o))o[p.n]=p.r.x});return o};
 const ready=a=>S.force===ctx(S)||Object.keys(a).length>=live(S).length;
-const waiting=()=>{const t=typeAt(S);return ANSWER[t]||(t==='spy'&&S.g.phase==='vote')};
+/* 一支手機時，這幾個遊戲大家同時喊，直接點輸的人 */
+const SHOUT={never:['做過的舉手','點舉手的人'],same:['一起喊答案','點人少的那邊'],bw:['一起出黑或白','手心白、手背黑，點人少的那邊']};
+const waiting=()=>{const t=typeAt(S);return ANSWER[t]&&!(solo()&&SHOUT[t])};
 /* 一支手機：有祕密的遊戲先照順序傳一輪，全部看完才開始 */
 const passAt=()=>L.pass&&L.pass.k===ctx(S)?L.pass.i:0;
 const passing=()=>solo()&&S.view==='play'&&['ban','task','ito'].includes(typeAt(S))&&passAt()<S.cast.length;
@@ -378,12 +380,13 @@ const one=(who,tag,q,y,n)=>[`<div class="mid"><p class="say huge">${who}</p></di
 const act1=(verb,what)=>{const n=star(S),my=n===me();return[`<div class="mid"><p class="say huge">${my&&!solo()?`換你${verb}`:`${esc(n)} ${verb}`}</p><p class="mute big">${my&&!solo()?'別讓人看到你的手機':'大家一起猜'}</p></div>${my?secret(`只有你能看${what}`)+btn('太難，換一個','other','alt'):''}${judge2('有人猜到','沒人猜到')}`,arrive()]};
 const PASS={ban:['偷看大家不能做的事','上面沒有你自己的'],task:['偷看你的任務','只有你能看'],ito:['偷看你的數字','等一下不能講出來']};
 const passView=()=>{const i=passAt(),n=S.cast[i],to=S.cast[i+1],[a,b]=PASS[typeAt(S)];return[`<div class="fill mid"><p class="mute big">${i+1} / ${S.cast.length}</p><div style="--s:96px">${av(n)}</div><p class="say huge">手機給 ${esc(n)}</p><p class="mute big">其他人先別看</p></div><button class="hold" id="hold">按住${a}<br><small class="small">${b}</small></button>`,btn(to?`看完了，傳給 ${esc(to)}`:'都看完了，開始玩','passed')]};
+const shout=q=>{const[a,b]=SHOUT[typeAt(S)];return[`<div class="mid"><p class="say">${q||a}</p><p class="mute big">${q?a+'，':''}${b}</p></div>${faces('tag')}${undo()}`,btn('下一題','skipq')+arrive()]};
 const GAME={
  cans(){const g=S.g,b=bombs(S),left=b.filter(i=>g.open[i]===undefined).length,n=cur(S),my=n===me();
   return[`<div class="mid"><p class="mute big">還有 ${left} 罐會爆</p><p class="say">${g.over?'全部爆完了！':my?'輪到你，開一罐':`${esc(n)} 正在選`}</p></div><div class="cans">${Array.from({length:12},(_,i)=>{const o=g.open[i];return o!==undefined?`<button class="can open ${b.includes(i)?'boom':''}" disabled>${b.includes(i)?'爆！<br>':''}${esc(o)}</button>`:`<button class="can" style="--k:${['#1b9e63','#d8433f','#2a6fd6','#e08a1c'][i%4]}" data-act="can" data-v="${i}" ${my&&!g.over?'':'disabled'} aria-label="第 ${i+1} 罐">${i+1}</button>`}).join('')}</div>`,g.over?btn('看誰要喝','finish'):'']},
- vote(){const a=answers(),d=ready(a),m=d?missOf(S,a):[],x=me();return[`${whoHas()}<p class="say in">誰${nth(S,VOTE,S.round).replace(/^(?=\d)/,' ')}？</p><div class="grid">${S.cast.map((n,i)=>av(n,{act:d?'':'ans',v:JSON.stringify(n),on:!d&&a[x]===n,sad:m.includes(n),off:d&&!m.includes(n),badge:d?(Object.values(a).filter(q=>q===n).length||''):'',cls:'pop',i})).join('')}</div>${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
- same(){const a=answers(),d=ready(a),m=d?missOf(S,a):[],q=nth(S,SAME,S.round).split('：'),o=q.pop().split('／');return[`${whoHas()}<p class="mid big" style="font-size:24px">${esc(q[0]||'選一個')}</p>${duel(a,m,d,o[0],o[1],'a','b')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
- bw(){const a=answers(),d=ready(a),m=d?missOf(S,a):[];return[`${whoHas()}${duel(a,m,d,'黑','白','k','w')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
+ vote(){return[`<p class="say in">誰${nth(S,VOTE,S.round).replace(/^(?=\d)/,' ')}？</p><p class="mid mute big">數到三一起指，點最多人指的</p>${faces('point')}${undo()}`,btn('換一題','skipq','alt')+arrive()]},
+ same(){if(solo())return shout(esc(nth(S,SAME,S.round)));const a=answers(),d=ready(a),m=d?missOf(S,a):[],q=nth(S,SAME,S.round).split('：'),o=q.pop().split('／');return[`${whoHas()}<p class="mid big" style="font-size:24px">${esc(q[0]||'選一個')}</p>${duel(a,m,d,o[0],o[1],'a','b')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
+ bw(){if(solo())return shout('');const a=answers(),d=ready(a),m=d?missOf(S,a):[];return[`${whoHas()}${duel(a,m,d,'黑','白','k','w')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
  ban(){return[`${topic()}${!solo()?secret('大家不能做的事，你自己的看不到'):S.g.last?secret(`${esc(S.g.last)} 的換新了，${esc(S.g.last)} 別看`):''}${faces('caught')}${undo()}`,(solo()?btn('忘記了，重新傳一輪','repass','alt'):'')+arrive()]},
  ito(){const x=me(),c=S.cast.includes(x)?itoLeft(S,x):[],over=S.cast.every(n=>!itoLeft(S,n).length),t=S.g.table;return[`<div class="mid in"><p class="say" style="font-size:30px">${nth(S,ITO,S.round).split('（')[0]}</p><p class="mute big">${nth(S,ITO,S.round).split('（')[1].replace('）','')}</p></div><div class="table"><div class="cards">${t.length?t.map(q=>`<span class="num ${q.bad?'bad':''}">${q.x}<small>${esc(q.n)}</small></span>`).join(''):'<p class="mute">用題目舉例聊一聊，最小的先出</p>'}</div></div>${over?'':`${pickMe('誰要出牌？')}${solo()?secret('看你手上的數字'):c.length?`<p class="mid mute">你的牌，不能講數字</p><div class="cards">${c.map((q,i)=>`<span class="num ${i?'':'mine'}">${q}</span>`).join('')}</div>`:'<p class="mid big">你出完了，等其他人</p>'}`}`,over?btn(S.round>=2?'看結果':`下一局，每人 ${S.round+2} 張`,'hand'):c.length?btn(solo()?`${esc(x)} 出最小的牌`:`出 ${c[0]}，我最小`,'ito'):'']},
  task(){return[`${pickMe('誰拿著手機？')}${topic()}${secret('你的任務')}<div class="two">${btn('他中計了','did')}${btn('我被抓包','busted','alt')}</div>${undo()}`,arrive()]},
@@ -391,17 +394,17 @@ const GAME={
  react(){const a=answers(),d=ready(a),m=d?missOf(S,a):[],x=me();return[`${whoHas()}${d?`<div class="fill">${reveal(a,m,v=>v<0?'偷跑':`${v} 毫秒`)}</div>`:x in a?`<div class="fill"><div class="dial" style="font-size:64px">${a[x]<0?'偷跑！':`${a[x]} 毫秒`}</div>${progress(a)}</div>`:'<button class="lamp" id="lamp" data-act="react">點一下開始</button>'}`,d?nextFoot(m):waitFoot(a)]},
  dice(){const a=answers(),d=ready(a),m=d?missOf(S,a):[],x=me(),k=ctx(S)+x;if(!roll||roll.k!==k)roll={k,v:[]};const sum=roll.v.reduce((p,q)=>p+q,0);
   return[`${whoHas()}<div class="fill">${d?reveal(a,m,v=>v>21?`${v} 爆了`:v):x in a?`<div class="dial">${a[x]}</div><p class="mid big">${a[x]>21?'爆了！':'收手'}</p>${progress(a)}`:`<div class="dial">${sum}</div><p class="mid mute">離 21 還差 ${21-sum}</p><div class="cards">${roll.v.map(q=>`<span class="num" style="width:58px;height:58px;animation:none">${q}</span>`).join('')}</div>`}</div>`,d?nextFoot(m):x in a?waitFoot(a):`${btn('再擲一次','roll')}${sum?btn('收手','stay','alt'):''}`]},
- spy(){const g=S.g,x=me(),i=spyInfo(S),a=answers(),d=g.phase==='vote'&&ready(a),dead=g.out.includes(x);
+ spy(){const g=S.g,x=me(),i=spyInfo(S),dead=g.out.includes(x),talk=g.phase==='talk';
   if(g.phase==='over')return[`<div class="fill mid"><p class="say pop">${esc(S.note)}</p><div style="--s:110px">${av(i.who,{sad:!g.win})}</div><p class="big">大家是「${i.words[0]}」<br>臥底是「${i.words[1]}」</p></div>`,btn('再來一場','respy')+arrive()];
-  const strip=S.cast.map((n,q)=>av(n,{act:g.phase==='vote'&&!d&&!dead&&!g.out.includes(n)?'ans':'',v:JSON.stringify(n),off:g.out.includes(n),on:g.phase==='talk'?n===cur(S):a[x]===n,badge:d?(Object.values(a).filter(p=>p===n).length||''):'',cls:'pop',i:q})).join('');
-  return[`${S.note?`<p class="mid big in">${esc(S.note)}</p>`:''}<p class="say">${g.phase==='talk'?`${cur(S)===x&&!solo()?'輪到你':esc(cur(S))+' '}用一句話形容`:d?'開票':solo()?`${esc(x)} 投給誰？`:dead?'你出局了，看他們投':'誰是臥底？'}</p>${g.phase==='talk'&&!dead?secret('看你的詞'):''}<div class="grid">${strip}</div>${g.phase==='vote'&&!d?progress(a):''}`,
-   g.phase==='talk'?btn(cur(S)===x?'我講完了':`${esc(cur(S))} 講完了`,'talk')+arrive():d?btn('公布','judge')+arrive():waitFoot(a)]},
+  const strip=S.cast.map((n,q)=>av(n,{act:!talk&&!g.out.includes(n)?'accuse':'',off:g.out.includes(n),on:talk&&n===cur(S),cls:'pop',i:q})).join('');
+  return[`${S.note?`<p class="mid big in">${esc(S.note)}</p>`:''}<p class="say">${talk?`${cur(S)===x&&!solo()?'輪到你':esc(cur(S))+' '}用一句話形容`:'誰是臥底？'}</p>${talk?(dead?'':secret('看你的詞')):'<p class="mid mute big">數到三一起指，點最多人指的</p>'}<div class="grid">${strip}</div>`,
+   talk?btn(cur(S)===x?'我講完了':`${esc(cur(S))} 講完了`,'talk')+arrive():btn('平手，再聊一輪','tie','alt')+arrive()]},
  know(){const p=pair(S);return one(`${esc(p.b)} 回答`,`${esc(p.a)} 說了算`,nth(S,KNOW,S.round+S.g.skip).replace('{t}',esc(p.a)),'答對了','答不出來')},
  truth(){return one(`${esc(star(S))} 老實說`,'真心話',nth(S,TRUTH,S.round+S.g.skip),'說了','不敢說')},
  three(){return one(`${esc(star(S))} 快說`,'五秒內說出三個',nth(S,THREE,S.round+S.g.skip),'說出來了','卡住了')},
  sing(){const[a,b,c]=trio(S),x=me(),in2=x===a||x===b,l=(n,t)=>`<div class="mid">${av(n)}<p class="big role">${t}</p></div>`;return[`<div class="trio">${l(a,'點歌')}${l(b,'戴耳機唱')}${l(c,'猜')}</div>${in2?secret(solo()?'給點歌和唱的人看歌名':'只有點歌和唱的人能看')+btn('換一首','other','alt'):`<p class="table mid big">${x===c?'仔細聽，猜他在唱哪首':'看戲，不要講出答案'}</p>`}${judge2('猜到了','猜不到')}`,'']},
  taboo(){return act1('形容','詞和不能說的字')},
- never(){const a=answers(),d=ready(a),m=d?missOf(S,a):[];return[`${whoHas()}<div class="mid"><p class="mute big">我從來沒有</p><p class="big" style="font-size:24px">${nth(S,NEVER,S.round)}</p></div>${duel(a,m,d,'做過','沒做過','a','b')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
+ never(){if(solo())return shout('我從來沒有'+nth(S,NEVER,S.round));const a=answers(),d=ready(a),m=d?missOf(S,a):[];return[`${whoHas()}<div class="mid"><p class="mute big">我從來沒有</p><p class="big" style="font-size:24px">${nth(S,NEVER,S.round)}</p></div>${duel(a,m,d,'做過','沒做過','a','b')}${d?'':progress(a)}`,d?nextFoot(m):waitFoot(a)]},
  chain(){return[`<div class="mid"><p class="mute big">從 ${esc(order(S)[S.round%S.cast.length])} 開始接</p><p class="say huge">${nth(S,CHAIN,S.round)}</p></div>${faces('call')}${undo()}`,btn('換一題','skipq','alt')+arrive()]},
  seven(){return[`<div class="mid"><p class="mute big">從 ${esc(order(S)[S.round%S.cast.length])} 開始數</p><p class="say huge">1、2、3…</p><p class="big">7、14、17、21 都要拍手</p></div>${faces('call')}${undo()}`,arrive()]},
  laugh(){const j=jester(S);return[`<div class="mid"><p class="mute big">${esc(j)} 表演</p><p class="say">${nth(S,JOKE,S.round)}</p></div>${faces('laugh',S.cast.filter(n=>n!==j))}${undo()}`,btn(S.g.c?'換下一個人':'沒人笑，換下一個人','stage')+arrive()]}};
@@ -420,9 +423,9 @@ const V={
   return `<div class="top"><div class="t"><span class="small mute">${solo()?'輪流看':`房號 ${L.code}`}</span><b>第 ${S.stop+1} 段</b></div><button class="icon swap" data-act="games" aria-label="換一個遊戲">換</button><button class="icon" data-act="menu" aria-label="選單">≡</button></div>
   <div class="body" id="scroll"><div class="board" style="height:${N*H+20}px"><svg viewBox="0 0 100 ${N*H+20}" preserveAspectRatio="none" aria-hidden="true"><path d="${line(0,N-1)}" fill="none" stroke="#34406e" stroke-width="10" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-dasharray="2 16" stroke-linecap="round"/><path d="${line(0,S.stop)}" fill="none" stroke="#1fd58c" stroke-width="10" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>
   ${Array.from({length:N},(_,i)=>{const[x,y]=pt(i),q=where(i);return `<div class="node ${i<S.stop?'done':i===S.stop?'now':''}" ${i===S.stop?'id="now"':''} style="left:${x}%;top:${y}px;--b:${T.c}">${i<S.stop?'✓':i+1}<p class="${x>60?'l':'r'}"><b>${TYPES[typeAt(S,i)].n}</b>${q[0]}</p></div>`}).join('')}</div></div>
-  <div class="sheet in"><div><p class="big">${S.stop<STOPS.length?`走去 ${w[0]}，約 ${GAP[S.stop]} 公尺`:w[0]}</p><h2>${T.n}</h2></div><ol><li>${T.r[0]}</li><li>${T.r[1]}</li></ol>${w[2]?`<p class="wc">到了有廁所：${w[2]}</p>`:''}${btn(T.k?'停下來玩':'邊走邊玩','go')}</div>`},
+  <div class="sheet in"><div><p class="big">${S.stop<STOPS.length?`走去 ${w[0]}，約 ${GAP[S.stop]} 公尺`:w[0]}</p><h2>${T.n}</h2></div><ol>${(solo()&&SHOUT[typeAt(S)]||T.r).map(q=>`<li>${q}</li>`).join('')}</ol>${w[2]?`<p class="wc">到了有廁所：${w[2]}</p>`:''}${btn(T.k?'停下來玩':'邊走邊玩','go')}</div>`},
  play(){const t=typeAt(S),T=TYPES[t],[b,f]=S.cast.includes(me())||solo()||['cans','chain','seven','ban','laugh','know','truth','three','sing'].includes(t)?(passing()?passView():GAME[t]()):['<div class="fill"><p class="say">這段路已經開始玩了</p><p class="mid mute">下一段路你就會加入</p></div>',''];
-  const grid=['ban','laugh','vote','chain','seven','spy','never','sing'].includes(t),a=waiting()?answers():{};
+  const grid=['ban','laugh','vote','chain','seven','spy','never','sing'].includes(t)||solo()&&!!SHOUT[t],a=waiting()?answers():{};
   return `<div class="top"><div class="t"><b>${T.n}</b></div>${T.k>1?pips(T.k,S.round):''}<button class="icon swap" data-act="games" aria-label="換一個遊戲">換</button><button class="icon" data-act="menu" aria-label="選單">≡</button></div>${grid||passing()?'':`<div class="strip">${S.cast.map(n=>av(n,{badge:S.miss[n]||(n in a?'✓':''),ok:!S.miss[n],sad:S.miss[n]>0,off:(S.g.out||[]).includes(n)})).join('')}</div>`}<div class="body">${b}</div>${f?`<div class="foot">${f}</div>`:''}`},
  result(){const d=S.cast.filter(n=>S.drink[n]).sort((a,b)=>S.drink[b]-S.drink[a]),m=!solo()&&S.drink[me()],w=where(S.stop);
   return `<div class="top"><div class="t"><b>${w[0]}</b></div><button class="icon" data-act="menu" aria-label="選單">≡</button></div><div class="body"><p class="say huge">${!d.length?'這次沒人喝':m?`你喝 ${m} 口`:d.length+' 個人喝'}</p><div class="grid big2">${d.map(n=>av(n,{sad:1,badge:S.drink[n]+' 口'+(isSoft(n)?'無酒精':'')})).join('')}</div></div>
@@ -492,7 +495,10 @@ const A={
  caught(n){tone(140,.3);buzz(60);act('caught',{n,c:S.g.c[n]||0})},
  did(){const n=me();act('did',{n,ok:true,c:S.g.c[n]||0})},busted(){const n=me();act('did',{n,ok:false,c:S.g.c[n]||0})},
  talk(){act('talk',{t:S.g.turn})},
- judge(){const n={};Object.values(answers()).forEach(x=>n[x]=(n[x]||0)+1);const m=Math.max(0,...Object.values(n)),t=Object.keys(n).filter(x=>n[x]===m);act('judge',{n:t.length===1?t[0]:''})},
+ tag(n){tone(140,.3);buzz(60);act('tag',{n,c:S.miss[n]||0})},
+ /* 剛換題的半秒內不收，免得連點兩下記到下一題 */
+ point(n){if(Date.now()-A.pointed<500)return;A.pointed=Date.now();tone(140,.3);buzz(60);act('call',{n})},
+ accuse(n){act('judge',{n})},tie(){act('judge',{n:''})},
  laugh(n){act('laugh',{n,c:S.miss[n]||0})},stage(){act('stage')},
  clock(v,b){const e=$('#dial');if(!run){run=performance.now();e.textContent='？？';b.textContent='停！'}else{const s=(performance.now()-run)/1000;run=0;buzz(40);answer(Math.round(s*100)/100)}},
  react(v,b){const end=x=>{clearTimeout(lamp);lamp=0;lampAt=0;buzz(40);answer(x)};if(lampAt)end(Math.round(performance.now()-lampAt));else if(lamp)end(-1);
