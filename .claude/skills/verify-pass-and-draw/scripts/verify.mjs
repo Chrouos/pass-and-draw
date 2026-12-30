@@ -4,10 +4,10 @@
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const [cmd = 'all', ...flags] = process.argv.slice(2);
@@ -53,7 +53,7 @@ const inspect = (page) => page.evaluate(() => {
     if (!inBody && (r.bottom > innerHeight + 1 || r.top < -1)) out.push(`off the bottom: ${name(e)}`);
     if (r.height < 44 || r.width < 44) out.push(`too small to tap (${Math.round(r.width)}x${Math.round(r.height)}): ${name(e)}`);
   }
-  for (const e of root.querySelectorAll('b,p,h1,h2,li,.btn,.side,.av>span:last-of-type,.pick button')) {
+  for (const e of root.querySelectorAll('b,p,h1,h2,li,.btn,.side,.av>span:last-of-type,.pick button,.list li>span:not(.av)')) {
     if (!e.offsetWidth) continue;
     const st = getComputedStyle(e);
     if (e.scrollWidth > e.clientWidth + 2 && st.display !== 'inline' && st.overflow !== 'hidden') out.push(`text overflows: ${name(e)}`);
@@ -100,12 +100,13 @@ const startTurn = async (r, p, t) => { for (const q of r.ps) if ((await q.locato
 /* Marks per loss: 1 is fixed, so counts can be asserted; it is also the default. */
 const fixed = async (r, x) => { const h = r.ps[0]; await h.tap('[data-act=menu]'); await r.shot(h, `menu-max${x}`); await h.tap(`[data-act=max][data-v="${x}"]`); await r.all((x) => S.max === x, x, 'setting'); await h.tap('dialog [data-act=close]'); };
 
-/* The ten legs in order, played only by tapping. */
-async function walk(browser, url) {
+/* Legs from..to in order, played only by tapping. Two rooms share the ten legs to save time; the second skips ahead with the menu. */
+async function walk(browser, url, from, to) {
   const names = ['阿明', '小美', '大寶', 'Kevin'], r = await room(browser, url, names, { width: 390, height: 664 }), { ps, tap, all, shot } = r, h = ps[0];
   try {
-    await shot(h, '02-lobby'); if (!(await h.locator('.join .qr').count())) console.log('  · no room QR: this address is too long for it'); const total = {}; await tap(h, '[data-act=begin]'); if ((await h.evaluate(() => S.max)) !== 1) bad('setting', 'a loss is not one sip by default'); await fixed(r, 1);
-    for (let leg = 1; leg <= 10; leg++) {
+    if (from === 1) await shot(h, '02-lobby'); if (!(await h.locator('.join .qr').count())) console.log('  · no room QR: this address is too long for it'); const total = {}; await tap(h, '[data-act=begin]'); if ((await h.evaluate(() => S.max)) !== 1) bad('setting', 'a loss is not one sip by default'); await fixed(r, from === 1 ? 1 : 3);
+    for (let i = 1; i < from; i++) { await h.tap('[data-act=menu]'); await h.tap('dialog [data-act=skip]'); await tap(h, 'dialog [data-act=skip]'); }
+    for (let leg = from; leg <= to; leg++) {
       const id = String(leg + 2).padStart(2, '0');
       await all((l) => S.view === 'board' && S.stop === l, leg - 1, `leg ${leg}`);
       if (leg < 3 || leg === 10) await shot(h, `${id}-leg${leg}-board`);
@@ -190,8 +191,9 @@ async function walk(browser, url) {
       await tap(h, '[data-act=next]');
       if (leg === 1) { await h.tap('[data-act=menu]'); await shot(h, 'menu'); await h.tap('[data-act=close]'); await h.tap('[data-act=games]'); await shot(h, 'menu-games'); await h.evaluate(() => dlg.close()); await h.tap('[data-act=menu]'); await h.tap('[data-act=crew]'); await shot(h, 'menu-crew'); await h.evaluate(() => dlg.close()); }
     }
+    if (to < 10) { const told = await h.evaluate(() => S.tally); for (const n of names) if ((told[n] || 0) !== (total[n] || 0)) bad('tally', `${n} has ${told[n]}, results added up to ${total[n]}`); ok(`legs ${from} to ${to} played by tapping; four phones agreed on every result`); return; }
     await all(() => S.view === 'end', null, 'end'); const told = await h.evaluate(() => S.tally); for (const n of names) if ((told[n] || 0) !== (total[n] || 0)) bad('end', `${n} is told ${told[n]}, results added up to ${total[n]}`);
-    const vague = await h.evaluate(() => CHAT.map((_, i) => topicAt({ ...S, chat: i })).filter((c) => !S.cast.some((n) => c.tag.includes(n)) || /他/.test(c.text)).map((c) => c.tag + c.text)); if (vague.length) bad('topics', `nobody is named in: ${vague}`); await shot(h, '99-end'); ok('ten legs played by tapping; four phones agreed on every result');
+    const vague = await h.evaluate(() => CHAT.map((_, i) => topicAt({ ...S, chat: i })).filter((c) => !S.cast.some((n) => c.tag.includes(n)) || /他/.test(c.text)).map((c) => c.tag + c.text)); if (vague.length) bad('topics', `nobody is named in: ${vague}`); await shot(h, '99-end'); ok(`legs ${from} to ${to} played by tapping; four phones agreed on every result`);
   } finally { await r.close(); }
 }
 /* Every game that is not on the route, on a short phone with long names. */
@@ -303,16 +305,58 @@ async function edges(browser, url) {
   }
   ok('one-phone mode works with 12 players; the phone names who looks next');
 }
-async function game(browser) {
-  const s = LIVE ? { url: LIVE, stop() {} } : await serve(path.join(ROOT, 'game'));
-  const run = async (n, f) => { try { await f(browser, s.url); } catch (e) { bad(n, e.message.split('\n')[0]); } };
-  try { await Promise.all([run('walk', walk), run('spare games', (b, u) => extras(b, u, ['cans', 'ito', 'never', 'truth'])), run('spare games', (b, u) => extras(b, u, ['clock', 'react', 'dice', 'sing'])), run('spare games', (b, u) => extras(b, u, ['task', 'seven', 'laugh', 'three', 'taboo', 'hum'])), run('edges', edges)]); } finally { s.stop(); }
+/* The buttons beside the games: invite, remove, 無酒精, skip, sound, leave, and the ways to go on. */
+async function controls(browser, url) {
+  const names = ['阿明', '小美', '大寶', 'Kevin'], size = { width: 390, height: 664 }, r = await room(browser, url, names, size), { ps, tap, all, shot, wait } = r, h = ps[0];
+  const menu = async (p, a) => { await p.tap('[data-act=menu]'); await p.tap(`dialog [data-act=${a}]`); }, shut = (p) => p.tap('dialog [data-act=close]');
+  const play = async (t) => { await h.tap('[data-act=games]'); await tap(h, `[data-act=pick][data-v=${t}]`); await tap(h, '[data-act=go]'); };
+  try {
+    await ps[3].tap('[data-act=soft]'); await all(() => [...document.querySelectorAll('.grid .av')].some((e) => /Kevin\s*無酒/.test(e.innerText)), null, '無酒精 shows on every phone'); await shot(h, 'c-soft');
+    // removing is for a phone that is gone; it takes two taps
+    await ps[2].context().close(); ps.splice(2, 1);
+    const gone = h.locator('.grid [data-act=kick]').filter({ hasText: '大寶' }); await gone.tap(); await shot(h, 'c-kick-confirm'); if (!(await gone.count())) bad('kick', 'one tap already removes a friend');
+    await gone.tap(); await all(() => !document.querySelector('.grid').innerText.includes('大寶'), null, 'removed on every phone');
+    // the system share sheet is outside the page, so only that is replaced; a new phone then joins with the shared link
+    await h.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { window.shared = d; } })); await h.tap('[data-act=share]');
+    const link = await h.evaluate(() => window.shared && window.shared.url); if (!link) throw Error('share gives no link');
+    const p = await (await browser.newContext({ viewport: size, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage(); p.on('pageerror', (e) => bad('game', `script error ${e.message}`));
+    await p.goto(link); await p.fill('#name', '小華'); await p.tap('form button'); await wait(p, () => L.mode === 'room', null, 'joins with the shared link'); ps.push(p); await all(() => people().length === 4, null, 'the new friend is listed');
+    await tap(h, '[data-act=begin]');
+    const sound = () => h.locator('dialog [data-act=mute]').getAttribute('aria-pressed'); await menu(h, 'mute'); if ((await sound()) !== 'false') bad('mute', 'the switch does not turn off');
+    await h.reload(); await wait(h, () => L.mode === 'room' && S.view === 'board', null, 'back after reload'); await h.tap('[data-act=menu]'); if ((await sound()) !== 'false') bad('mute', 'sound is on again after a reload'); await shut(h);
+    await play('task'); await tap(ps[1], '[data-act=busted]'); await all(() => [...document.querySelectorAll('.grid .av')].some((e) => /小美\s*1/.test(e.innerText)), null, '我被抓包 marks the player who pressed it'); await shot(h, 'c-busted');
+    await play('spy'); const odd = await h.evaluate(() => spyInfo(S).who); await tap(ps[1], `[data-act=accuse][data-v="${odd}"]`); await tap(ps[2], '[data-act=respy]');
+    await all(() => !S.g.over && document.querySelector('#hold'), null, 'a new round of 誰是臥底'); await shot(h, 'c-respy');
+    await play('clock'); await h.tap('#clk'); await h.waitForTimeout(200); await h.tap('#clk'); await h.waitForSelector('[data-act=force]'); await shot(h, 'c-force-waiting'); await tap(h, '[data-act=force]');
+    await all(() => document.querySelectorAll('.body .list li').length === 1, null, '不等了 shows the answers so far'); await shot(ps[1], 'c-force');
+    // one tap only warns, the second skips; skip to the last leg
+    for (let leg = await h.evaluate(() => S.stop), i = 0; leg < 9; leg++, i++) { const q = ps[i % 4]; await menu(q, 'skip'); if (!i) { await shot(q, 'c-skip-confirm'); if ((await h.evaluate(() => S.stop)) !== leg) bad('skip', 'one tap already skips'); } await q.tap('dialog [data-act=skip]'); await all((n) => S.stop === n && S.view === 'board', leg + 1, `skipped to leg ${leg + 2}`); }
+    await play('chain'); for (const n of ['Kevin', '小美']) await tap(h, `.grid [data-act=call][data-v="${n}"]`); await tap(h, '[data-act=finish]');
+    await all(() => { const t = document.querySelector('.shares').innerText; return /小美\s*100%/.test(t) && /Kevin\s*無酒精/.test(t); }, null, '無酒精 keeps out of the can'); await shot(ps[2], 'c-soft-result');
+    await tap(h, '[data-act=next]'); await all(() => S.view === 'end', null, 'end'); await tap(ps[1], '[data-act=extra]'); await all(() => /加時賽 1/.test(document.querySelector('.sheet').innerText), null, '還早，繼續玩 opens an extra leg'); await shot(h, 'c-extra');
+    const out = ps.pop(); await menu(out, 'leave'); if (await out.locator('#name').count()) bad('leave', 'one tap already leaves'); await out.tap('dialog [data-act=leave]'); await out.waitForSelector('#name'); await all(() => people().length === 3, null, 'the others see who left');
+    // one phone: a face goes 無酒精, then away
+    await out.tap('[data-act=solo]'); for (const n of ['甲', '乙', '丙', '丁']) { await out.fill('#who', n); await out.tap('form button'); }
+    const face = out.locator('.grid [data-act=del]').filter({ hasText: '丁' }); await face.tap(); if (!/無酒/.test(await face.innerText())) bad('solo', 'first tap does not set 無酒精'); await shot(out, 'c-solo-soft'); await face.tap(); if (await face.count()) bad('solo', 'second tap does not remove'); await out.tap('[data-act=leave]'); await out.waitForSelector('#name');
+    ok('invite link, remove, 無酒精, skip, sound, 不等了, extra leg and leaving all work');
+  } finally { await r.close(); }
 }
-async function deck(browser) {
+/* Rooms are independent, so they run at once, two or three per Chrome: all in one Chrome makes screenshots time out. */
+async function game(chrome) {
+  const s = LIVE ? { url: LIVE, stop() {} } : await serve(path.join(ROOT, 'game'));
+  const run = async (b, n, f) => { const t0 = Date.now(); try { await f(b, s.url); } catch (e) { bad(n, e.message.split('\n')[0]); } console.log(`  · ${n} took ${Math.round((Date.now() - t0) / 1000)} s`); };
+  const spare = (b, l) => run(b, `spare games ${l[0]}..${l.at(-1)}`, (b, u) => extras(b, u, l)), legs = (b, x, y) => run(b, `legs ${x}-${y}`, (b, u) => walk(b, u, x, y));
+  try {
+    const [a, b, c] = await Promise.all([chrome(), chrome(), chrome()]);
+    await Promise.all([legs(a, 1, 5), spare(a, ['cans', 'ito', 'never', 'truth']), legs(b, 6, 10), spare(b, ['clock', 'react', 'dice', 'sing']), run(b, 'edges', edges), spare(c, ['task', 'seven', 'laugh', 'three', 'taboo', 'hum']), run(c, 'controls', controls)]);
+  } finally { s.stop(); }
+}
+async function deck(chrome) {
   if (!LIVE) execFileSync('pnpm', ['build'], { cwd: ROOT, stdio: 'pipe' });
   const s = LIVE ? { url: LIVE + '/deck', stop() {} } : await serve(path.join(ROOT, 'dist'));
   try {
     const src = readFileSync(path.join(ROOT, 'slides/nye-drink-run/index.tsx'), 'utf8'), last = +src.match(/const LAST = (\d+)/)[1] + 1, jobs = Array.from({ length: last }, (_, i) => i + 1);
+    const browser = await chrome();
     await Promise.all([0, 1, 2].map(async () => { for (let n; (n = jobs.shift()); ) {
       const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('pageerror', (e) => bad(`deck ${n}`, `script error ${e.message}`));
       await p.goto(`${s.url}/s/nye-drink-run?p=${n}`); await p.waitForTimeout(900); await p.keyboard.press('f'); await p.waitForTimeout(n === last ? 7500 : 4300);
@@ -322,6 +366,19 @@ async function deck(browser) {
     list('LEVELS').forEach((t, i) => { const l = src.match(new RegExp(`const L${i + 1} = .*`))[0]; for (const [w, x] of [['store', `走去 ${stops[i][0]}`], ['game', names[t]], ['distance', `約 ${gap[i]} 公尺`]]) if (!l.includes(x)) bad(`deck level ${i + 1}`, `${w} differs from the game (${x})`); });
     ok(`${last} pages captured; stores, games and distances match the phone game`);
   } finally { s.stop(); }
+}
+/* Contact sheets, so every screenshot can be looked at in a few reads. */
+async function sheets(browser) {
+  const all = readdirSync(OUT).filter((f) => /^(game|deck)-.*\.png$/.test(f)).sort(), p = await browser.newPage({ viewport: { width: 1840, height: 900 } });
+  for (const [kind, per, w] of [['deck', 9, 600], ['game', 21, 250]]) {
+    const l = all.filter((f) => f.startsWith(kind));
+    for (let i = 0; i < l.length; i += per) {
+      const html = path.join(OUT, 'sheet.html');
+      writeFileSync(html, `<meta charset="utf-8"><body style="margin:8px;display:flex;flex-wrap:wrap;gap:10px;background:#888;font:14px sans-serif">${l.slice(i, i + per).map((f) => `<div style="width:${w}px"><div>${f.slice(5, -4)}</div><img width="${w}" src="${encodeURIComponent(f)}"></div>`).join('')}`);
+      await p.goto(pathToFileURL(html).href); await p.screenshot({ path: path.join(OUT, `sheet-${kind}-${i / per + 1}.png`), fullPage: true }); rmSync(html);
+    }
+  }
+  await p.close();
 }
 async function doctor() {
   for (const f of ['game/index.html', 'slides/nye-drink-run/index.tsx']) existsSync(path.join(ROOT, f)) ? ok(f) : bad('doctor', `${f} is missing`);
@@ -336,8 +393,8 @@ if (!['doctor', 'game', 'deck', 'all'].includes(cmd)) { console.error('usage: ve
 await doctor();
 if (cmd !== 'doctor' && !problems.length) {
   mkdirSync(OUT, { recursive: true });
-  const browser = await playwright().chromium.launch({ executablePath: CHROME });
-  try { await Promise.all([cmd !== 'deck' && game(browser), cmd !== 'game' && deck(browser)]); } catch (e) { bad(cmd, e.message.split('\n')[0]); } finally { await browser.close(); }
+  const { chromium } = playwright(), opened = [], chrome = async () => { const b = await chromium.launch({ executablePath: CHROME }); opened.push(b); return b; };
+  try { await Promise.all([cmd !== 'deck' && game(chrome), cmd !== 'game' && deck(chrome)]); await sheets(opened[0]); } catch (e) { bad(cmd, e.message.split('\n')[0]); } finally { await Promise.all(opened.map((b) => b.close())); }
   writeFileSync(path.join(OUT, 'report.txt'), [`target ${LIVE || 'this checkout'}`, ...notes.map((n) => 'ok   ' + n), ...problems.map((n) => 'FAIL ' + n)].join('\n') + '\n');
   console.log('evidence', OUT);
 }

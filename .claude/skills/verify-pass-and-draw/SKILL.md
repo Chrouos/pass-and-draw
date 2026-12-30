@@ -14,11 +14,11 @@ Run everything from the repo root.
 No server to keep alive. Each run starts its own static servers on free ports and its own headless Chrome, and builds the deck with `pnpm build`.
 
 ```
-node .claude/skills/verify-pass-and-draw/scripts/verify.mjs all          # this checkout, about 70 s
+node .claude/skills/verify-pass-and-draw/scripts/verify.mjs all          # this checkout, about 80 s
 node .claude/skills/verify-pass-and-draw/scripts/verify.mjs all --live   # the published site
 ```
 
-`game` or `deck` in place of `all` runs one surface. The first run installs `playwright-core` in the system temp folder, never in this repo. Set `CHROME` if Google Chrome is not in `/Applications`.
+`game` or `deck` in place of `all` runs one surface. `all` already runs both, and every room, at the same time; do not start a second run beside it, because a busy computer makes screenshots time out. The first run installs `playwright-core` in the system temp folder, never in this repo. Set `CHROME` if Google Chrome is not in `/Applications`.
 
 The user's own dev server on port 5173 is not involved. Do not stop it.
 
@@ -36,12 +36,12 @@ Every step taps real buttons through `[data-act=...]`, the game's stable handles
 
 ## Evidence
 
-`node_modules/.verify/<time>/` (`-live` suffix for the published site): `game-*.png`, `deck-*.png`, `report.txt`. Git ignores it and nothing deletes it.
+`node_modules/.verify/<time>/` (`-live` suffix for the published site): `game-*.png`, `deck-*.png`, `sheet-*.png` (all of them tiled and labelled), `report.txt`. Git ignores it and nothing deletes it.
 
 A pass needs both halves:
 
 1. The script exits 0. It fails on script errors, phones that disagree, readable secrets, sideways scroll, cut-off content, overlaps, and buttons under 44 px.
-2. You look at the screenshots. The script cannot judge wording, crowding, or taste. Tile them into sheets of about 20 and read each sheet.
+2. You look at the screenshots. The script cannot judge wording, crowding, or taste. Read every `sheet-*.png`, then open the single file for anything that looks off.
 
 Report a check that did not run as not run.
 
