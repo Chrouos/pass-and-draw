@@ -466,11 +466,11 @@ const BanDemo = () => (
 const HumDemo = () => (
   <Replay every={5.5}>
     <Face x={60} y={250} i={0} size={200} />
-    <Tag x={40} y={40} w={300} c={ORANGE} d={0.1}>告白氣球</Tag>
+    <Tag x={40} y={40} w={300} c={ORANGE} d={0.1}>晴天</Tag>
     <Tag x={30} y={150} w={350} d={0.7} size={44}>♪ 加兩顆貢丸～</Tag>
     <Face x={420} y={200} i={1} size={120} />
     <Face x={560} y={200} i={2} size={120} />
-    <Tag x={400} y={90} w={290} d={1.4} c={YELLOW}>小幸運？</Tag>
+    <Tag x={400} y={90} w={290} d={1.4} c={YELLOW}>江南？</Tag>
     <Tag x={400} y={350} w={290} d={2} c={YELLOW}>稻香？</Tag>
     <Stamp x={170} y={340} d={2.8} />
   </Replay>
