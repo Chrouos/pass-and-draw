@@ -467,7 +467,7 @@ const HumDemo = () => (
   <Replay every={5.5}>
     <Face x={60} y={250} i={0} size={200} />
     <Tag x={40} y={40} w={300} c={ORANGE} d={0.1}>告白氣球</Tag>
-    <Tag x={30} y={150} w={330} d={0.7}>哼～哼哼～</Tag>
+    <Tag x={30} y={150} w={350} d={0.7} size={44}>♪ 加兩顆貢丸～</Tag>
     <Face x={420} y={200} i={1} size={120} />
     <Face x={560} y={200} i={2} size={120} />
     <Tag x={400} y={90} w={290} d={1.4} c={YELLOW}>小幸運？</Tag>
@@ -614,10 +614,10 @@ const FAMILY = '#1769c2';
 
 const L1 = () => <Level n={1} store="走去 7-11 忠聯" brand={SEVEN} game="禁語" a="一句話不能說，或一個動作不能做" b="只有別人知道，誰犯了就點他" lose="犯了記一次" next="約 450 公尺" demo={<BanDemo />} />;
 const L2 = () => <Level n={2} store="走去 7-11 統聯" brand={SEVEN} game="誰最可能" a="看題目，數到三一起指人" b="點最多人指的那個" lose="被指最多的記一次" next="約 200 公尺，到了有廁所" demo={<VoteDemo />} />;
-const L3 = () => <Level n={3} store="走去 全家 建南" brand={FAMILY} game="猜歌" a="一個人偷看歌名，用哼的" b="不能唱歌詞，大家一起猜" lose="沒人猜到記一次" next="約 600 公尺" demo={<HumDemo />} />;
+const L3 = () => <Level n={3} store="走去 全家 建南" brand={FAMILY} game="猜歌" a="把怪歌詞套進歌的旋律唱" b="限時 30 秒，大家猜哪首歌" lose="沒人猜到記一次" next="約 600 公尺" demo={<HumDemo />} />;
 const L4 = () => <Level n={4} store="走去 7-11 義村" brand={SEVEN} game="心有靈犀" a="二選一，數到三一起喊" b="點人少的那邊" lose="人少的那邊記一次" next="約 200 公尺" demo={<SameDemo />} />;
 const L5 = () => <Level n={5} store="走去 7-11 佑安" brand={SEVEN} game="大聲接龍" a="手機出題，照順序大聲接" b="不能重複，也不能停" lose="卡住的記一次" next="約 250 公尺" demo={<ChainDemo />} />;
-const L6 = () => <Level n={6} store="走去 7-11 建忠" brand={SEVEN} game="你說我猜" a="偷看一個詞，形容給大家猜" b="有三個字眼不能說" lose="說溜嘴記一次" next="約 250 公尺" demo={<TabooDemo />} />;
+const L6 = () => <Level n={6} store="走去 7-11 建忠" brand={SEVEN} game="你說我猜" a="偷看一個詞，用 30 秒形容" b="有三個字眼不能說" lose="說溜嘴記一次" next="約 250 公尺" demo={<TabooDemo />} />;
 const L7 = () => <Level n={7} store="走去 7-11 錢忠" brand={SEVEN} game="誰是臥底" a="看自己的詞，輪流形容" b="一起指出詞不一樣的人" lose="指錯或被抓到記一次" next="約 400 公尺，到了有廁所" demo={<SpyDemo />} />;
 const L8 = () => <Level n={8} store="走去 全家 忠愛" brand={FAMILY} game="默契數字" a="偷看數字，用題目舉例" b="公布數字，直接點誰喝" lose="被點到記一次" next="約 150 公尺" demo={<ItoDemo />} />;
 const L9 = () => <Level n={9} store="走去 7-11 敦南" brand={SEVEN} game="真心話" a="抽到誰，誰老實回答" b="不想答也可以，照樣要喝" lose="不敢說記一次" next="約 200 公尺" demo={<TruthDemo />} />;

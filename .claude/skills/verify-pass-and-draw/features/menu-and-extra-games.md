@@ -17,10 +17,11 @@ The 換遊戲 button in the header opens a list of every game. Played games turn
 `verify.mjs game` plays every spare game in three rooms on 375x580 phones with long names.
 
 - **Pick.** `[data-act=games]`, `[data-act=pick][data-v=<type>]`, `[data-act=go]`, play to the result.
-- **Mid-leg change.** Give someone a mark, change game, and start. The mark must still be there.
+- **Mid-leg change.** Give someone a mark, change game, and start. Everyone must be back to zero. The sheet warns about it when someone has marks.
 - **Grey and random.** Played games have class `used`. `[data-act=lucky]` must give one that is not grey.
 - **Secrets.** In 你說我猜 and 猜歌 only the performer's phone has `#hold`. In 耳機唱歌 the picker and the singer have it, the guesser does not.
 - **默契數字.** Each phone holds one number. `[data-act=reveal]` shows all of them, then `[data-act=loser]` toggles who drinks.
+- **爆氣罐.** Only the player whose turn it is can open a can. The others can press `[data-act=skipcan]` if that player is away.
 - **Counts.** `[data-act=marks]` opens every player's count during any game. `[data-act=plus]` and `[data-act=minus]` change it, and open sheets on other phones follow.
 - **Proof.** `game-menu*` and `game-x-*`.
 

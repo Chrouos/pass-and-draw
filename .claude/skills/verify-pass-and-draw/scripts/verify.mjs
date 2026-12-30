@@ -94,6 +94,9 @@ async function room(browser, url, names, size) {
 const who = (h, f, names) => h.evaluate(f).then((n) => names.indexOf(n));
 const secretHold = async (r, p, n) => { const b = await p.locator('#hold').boundingBox(); await p.mouse.move(b.x + 40, b.y + 40); await p.mouse.down(); await p.waitForTimeout(80); const t = await p.locator('#hold').innerText(); await r.shot(p, n); await p.mouse.up(); await p.waitForTimeout(80); if ((await p.locator('#hold').innerText()) === t) bad(n, 'secret stays visible after letting go'); return t; };
 
+/* 你說我猜 and 猜歌: nothing can be read before 開始, and only the performer has that button. */
+const startTurn = async (r, p, t) => { for (const q of r.ps) if ((await q.locator('#hold').count()) || (await q.locator('[data-act=start]').count()) !== +(q === p)) bad(t, 'the question or 開始 is offered before the turn starts'); await r.shot(p, `${t}-before-start`); await r.tap(p, '[data-act=start]'); };
+
 /* Marks per loss: 1 is fixed, so counts can be asserted; it is also the default. */
 const fixed = async (r, x) => { const h = r.ps[0]; await h.tap('[data-act=menu]'); await r.shot(h, `menu-max${x}`); await h.tap(`[data-act=max][data-v="${x}"]`); await r.all((x) => S.max === x, x, 'setting'); await h.tap('dialog [data-act=close]'); };
 
@@ -147,7 +150,10 @@ async function walk(browser, url) {
         const nums = []; for (const p of ps) nums.push(+(await secretHold(r, p, `${id}-ito-number-${names[ps.indexOf(p)]}`))); if (new Set(nums).size !== 4 || nums.some((n) => !(n >= 1 && n <= 100))) bad('默契數字', `numbers were ${nums}`);
         await tap(ps[1], '[data-act=reveal]'); await tap(ps[2], '[data-act=loser]', 0);
       } else if (t === 'taboo' || t === 'hum') {
-        for (let q = 0; q < 2; q++) { const star = names.indexOf(await h.evaluate(() => star(S))), holds = await Promise.all(ps.map((p) => p.locator('#hold').count())); if (holds.some((n, i) => n !== +(i === star))) bad(t, 'the secret is offered to the wrong phone'); await secretHold(r, ps[star], `${id}-${t}-secret${q}`); await tap(ps[q], q ? '[data-act=dunno]' : '[data-act=knew]'); }
+        for (let q = 0; q < 2; q++) { const star = names.indexOf(await h.evaluate(() => star(S))), other = ps[(star + 1) % 4]; await startTurn(r, ps[star], t); if (!q) await shot(other, `${id}-${t}-guess`);
+          const left = await Promise.all(ps.map(async (p) => +(await p.innerText('#left')).replace(/\D/g, ''))); if (left.some((x) => x < 20 || x > 30) || Math.max(...left) - Math.min(...left) > 2) bad(t, `phones count ${left}`);
+          if (!q) { await other.evaluate(() => { S.g.at -= 31000; }); await r.wait(other, () => document.querySelector('#left').textContent === '時間到', null, 'time is up'); await shot(other, `${id}-${t}-timeup`); }
+          const holds = await Promise.all(ps.map((p) => p.locator('#hold').count())); if (holds.some((n, i) => n !== +(i === star))) bad(t, 'the secret is offered to the wrong phone'); const told = await secretHold(r, ps[star], `${id}-${t}-secret${q}`); if (t === 'hum' && !/^旋律：.+\n歌詞：.+$/.test(told)) bad(t, `the singer is told ${told}`); await tap(ps[q], q ? '[data-act=dunno]' : '[data-act=knew]'); }
       } else if (t === 'truth') {
         const was = await h.innerText('.chat'); await tap(ps[1], '[data-act=other]'); if ((await h.innerText('.chat')) === was) bad('真心話', 'skip shows the same question');
         await tap(ps[2], '[data-act=knew]'); await tap(ps[3], '[data-act=dunno]');
@@ -193,11 +199,14 @@ async function extras(browser, url, list) {
   const names = ['陳大明先生', 'Christine', '小', '王小美美'], r = await room(browser, url, names, { width: 375, height: 580 }), { ps, tap, all, shot } = r, h = ps[0];
   try {
     await tap(h, '[data-act=begin]'); await fixed(r, 1);
-    let cans = 0;
     for (const t of list) {
       await h.tap('[data-act=games]'); await tap(h, `[data-act=pick][data-v=${t}]`); await all((t) => S.alt === t, t, t);
       await shot(h, `x-${t}-board`); await tap(h, '[data-act=go]'); await shot(h, `x-${t}-start`);
-      if (t === 'cans') while (!(await h.evaluate(() => S.g.over))) await tap(ps[(cans = (cans || 0) + 1) % 4], '.can:not(:disabled)');
+      if (t === 'cans') {
+        const turn = () => h.evaluate(() => cur(S)).then((n) => names.indexOf(n)), idle = (i) => ps[(i + 1) % 4], first = await turn(); await shot(idle(first), 'x-cans-waiting');
+        await tap(idle(first), '[data-act=skipcan]'); if ((await turn()) === first) bad(t, 'an absent player cannot be skipped');
+        while (!(await h.evaluate(() => S.g.over))) { const i = await turn(), free = await Promise.all(ps.map((p) => p.locator('.can:not(:disabled)').count())); if (free.some((n, k) => !!n !== (k === i))) bad(t, `cans that can be opened: ${free}, but it is the turn of ${names[i]}`); await tap(ps[i], '.can:not(:disabled)'); }
+      }
       else if (t === 'ito') {
         for (let q = 0; q < 2; q++) {
           const nums = []; for (const p of ps) nums.push(+(await secretHold(r, p, `x-ito-number${q}-${ps.indexOf(p)}`)));
@@ -211,6 +220,7 @@ async function extras(browser, url, list) {
       }
       else if (['truth', 'three', 'sing', 'taboo', 'hum'].includes(t)) {
         for (let q = 0; q < 3; q++) {
+          if (t === 'taboo' || t === 'hum') await startTurn(r, ps[names.indexOf(await h.evaluate(() => star(S)))], t);
           const seers = await h.evaluate(() => typeAt(S) === 'sing' ? trio(S).slice(0, 2) : [star(S)]), star = names.indexOf(seers[0]), holds = await Promise.all(ps.map((p) => p.locator('#hold').count()));
           if (['sing', 'taboo', 'hum'].includes(t)) { if (holds.some((n, i) => n !== +seers.includes(names[i]))) bad(t, 'the secret is offered to the wrong phone'); const a = await secretHold(r, ps[star], `x-${t}-secret${q}`); await tap(ps[star], '[data-act=other]'); if (a === (await secretHold(r, ps[star], `x-${t}-secret${q}b`))) bad(t, 'skip keeps the same secret'); }
           else { const a = await h.innerText('.chat'); await tap(ps[q], '[data-act=other]'); if (a === (await h.innerText('.chat'))) bad(t, 'skip keeps the same question'); }
@@ -239,13 +249,13 @@ async function extras(browser, url, list) {
       if (await h.locator('[data-act=finish]').count()) { await shot(h, `x-${t}-done`); await tap(h, '[data-act=finish]'); }
       await all(() => S.view === 'result', null, 'result'); await tap(h, '[data-act=next]');
     }
-    // change game mid-leg: marks stay, played games are grey, the dice button picks an unplayed one
+    // change game mid-leg: marks start from zero, played games are grey, the dice button picks an unplayed one
     await tap(h, '[data-act=go]'); await all(() => S.view === 'play' && typeAt(S) !== 'ban' || S.view === 'play', null, 'play');
     await h.tap('[data-act=games]'); await tap(h, '[data-act=pick][data-v=chain]'); await tap(h, '[data-act=go]'); await tap(ps[1], '.grid [data-act=call]', 2);
     await ps[3].tap('[data-act=games]'); await shot(ps[3], `x-picker-${list[0]}`); const grey = await ps[3].locator('.pick .used').count(); if (grey < list.length) bad('picker', `only ${grey} games are grey after ${list.length} were played`);
     const v = await h.evaluate(() => S.v); await ps[3].tap('[data-act=lucky]'); await all((v) => S.v > v && S.view === 'board', v, 'random game'); if (await h.evaluate(() => S.used.includes(typeAt(S)))) bad('picker', 'random gave a game already played');
-    await tap(ps[2], '[data-act=go]'); if (!(await h.evaluate(() => Object.values(S.miss).some((n) => n > 0)))) bad('picker', 'marks were lost when the game changed');
-    ok(`${list.length} spare games finished on a short phone; changing game keeps marks and greys played ones`);
+    await tap(ps[2], '[data-act=go]'); if (await h.evaluate(() => Object.values(S.miss).some((n) => n > 0))) bad('picker', 'marks of the old game are still there after changing');
+    ok(`${list.length} spare games finished on a short phone; changing game clears marks and greys played ones`);
   } finally { await r.close(); }
 }
 async function edges(browser, url) {
