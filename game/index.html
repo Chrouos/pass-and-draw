@@ -86,7 +86,6 @@ input{width:100%;height:58px;padding:0 18px;border-radius:18px;border:2px solid 
 #app.play .body .strip{background:none;color:inherit;--s:44px;flex:none}#app .body .strip .av{min-width:52px}
 /* 矮螢幕：倒數中的關卡不能要人捲動 */
 @media(max-height:700px){.body{gap:10px;padding-top:8px}#app.play .body{padding-top:10px}.strip{--s:30px;padding-top:7px}.foot{gap:8px;padding-top:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.btn{min-height:54px}.btn.alt{min-height:46px}.say{font-size:30px}.play .pop>.av{--s:60px}.dial{font-size:68px}.hold{min-height:92px;font-size:19px}.grid{--s:52px;gap:12px 8px}.table{min-height:96px;padding:12px}.num{width:60px;height:82px;font-size:28px}.talk{min-height:210px;padding:16px;gap:10px}.talk .say{font-size:28px}.track{height:84px}.lamp{min-height:200px}.can{aspect-ratio:3/3.6}}
-.fresh .in,.fresh .body{animation:up .18s ease-out both}
 .net{position:absolute;left:18px;right:18px;top:calc(64px + env(safe-area-inset-top));z-index:3;padding:8px 14px;border-radius:12px;background:var(--red);font-size:15px;font-weight:900;text-align:center}
 .toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-30px);opacity:0;background:var(--text);color:var(--ink);padding:12px 18px;border-radius:16px;font-weight:900;font-size:16px;transition:.25s var(--ease);pointer-events:none;width:max-content;max-width:88vw;z-index:20}.toast.on{opacity:1;transform:translate(-50%,0)}
 dialog{width:min(100vw,480px);max-width:none;max-height:94dvh;margin:auto auto 0;border:0;border-radius:30px 30px 0 0;background:var(--panel);color:var(--text);padding:22px 18px calc(22px + env(safe-area-inset-bottom));overflow-y:auto}dialog[open]{animation:up .15s ease-out}dialog::backdrop{background:#000a}dialog,.body{scrollbar-width:none}dialog::-webkit-scrollbar,.body::-webkit-scrollbar{display:none}
@@ -96,10 +95,24 @@ dialog .col{display:flex;flex-direction:column;gap:12px}
 @keyframes beat{50%{transform:scale(1.32)}}@keyframes boom{0%{transform:scale(.5)}40%{transform:scale(1.5) rotate(12deg)}70%{transform:scale(.95) rotate(-6deg)}}@keyframes deal{from{transform:translateY(120px) rotate(16deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #app.play .top .t{white-space:nowrap}
+#fx{position:fixed;inset:0;z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#05070fd9;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;font-weight:900;color:var(--text)}
+#fx.on{opacity:1;visibility:visible}.fxt{font-size:64px;line-height:1.1;color:var(--yellow);min-height:70px}.spin .fxt{opacity:0}.big .fxt{animation:slam .45s var(--ease) both}
+.fxr{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 26px;padding:0 20px}.fxr>div{display:flex;flex-direction:column;align-items:center;gap:8px}.fxr b{font-size:58px;line-height:1.1;color:#fff}.fxr small{font-size:.5em}.many .fxr b{font-size:26px}.many .fxr{gap:12px 18px}
+.big .fxr b{color:var(--yellow);animation:slam .45s .06s var(--ease) both}.big .fxr .f{animation:shake .5s}
+@keyframes slam{from{transform:scale(2.6);opacity:0}60%{transform:scale(.92);opacity:1}to{transform:none}}@keyframes shake{25%{transform:translateX(-9px) rotate(-6deg)}50%{transform:translateX(9px) rotate(6deg)}75%{transform:translateX(-5px)}}
+.one .fxr b{animation:slam .35s var(--ease) both}.one .fxr .f{animation:shake .4s}
+#wipe{position:fixed;inset:0;z-index:25;visibility:hidden;pointer-events:none;display:grid;place-items:center;background:var(--c);color:var(--ink);font-size:68px;font-weight:900}
+.bits{position:fixed;inset:0;z-index:31;pointer-events:none;overflow:hidden}.bits i{position:absolute;width:11px;height:17px;border-radius:3px}
+/* 角色平常會眨眼，輕輕晃 */
+.grid .av .f{animation:bob 2.6s ease-in-out infinite}.grid .av:nth-child(2n) .f{animation-delay:-.9s}.grid .av:nth-child(3n) .f{animation-delay:-1.7s}.grid .av.off .f{animation:none}
+.av .f:before{animation:blink 4.2s infinite}.av:nth-child(2n) .f:before{animation-delay:-1.3s}.av:nth-child(3n) .f:before{animation-delay:-2.6s}
+.av:active .f{animation:none;transform:scale(.86)}.chat:active{transform:scale(.97)}
+@keyframes bob{50%{transform:translateY(-4px) rotate(2deg)}}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){#fx *{animation:none!important}}
 </style>
 </head>
 <body>
-<main id="app"></main><dialog id="dlg"></dialog><div class="toast" id="toast" role="status"></div>
+<main id="app"></main><dialog id="dlg"></dialog><div class="toast" id="toast" role="status"></div><div id="fx" role="status"></div><div id="wipe" aria-hidden="true"><b></b></div>
 <script>
 'use strict';
 const STOPS=[
@@ -194,10 +207,10 @@ function missOf(s,a){const t=typeAt(s),e=Object.entries(a);if(!e.length)return[]
  const off=x=>t==='clock'?Math.abs(x-target(s)):t==='react'?(x<0?1e9:x):x>21?1e3+x:21-x,v=e.map(q=>off(q[1])).sort((p,q)=>q-p),cut=v[Math.max(0,Math.floor(e.length/2)-1)],lo=v[v.length-1];
  return e.filter(q=>{const o=off(q[1]);return(o>=cut&&o>lo)||(t==='react'&&q[1]<0)||(t==='dice'&&q[1]>21)}).map(q=>q[0])}
 
-const blank=()=>({v:1,by:'',log:[],seed:'',stop:0,re:0,alt:0,view:'lobby',cast:[],round:0,force:'',miss:{},g:{},drink:{},tally:{},note:'',chat:0,used:[],keep:false,pos:{},base:0,cur:'',max:3,hits:0});
+const blank=()=>({v:1,by:'',log:[],seed:'',stop:0,re:0,alt:0,view:'lobby',cast:[],round:0,force:'',miss:{},g:{},drink:{},tally:{},note:'',chat:0,used:[],keep:false,pos:{},base:0,cur:'',max:1,hits:0,fx:null});
 const ctx=s=>[s.seed,s.stop,s.re,s.alt,s.view,s.round].join('|');
 /* 輸一次記 1 到 max 口，隨機；回傳這次記了幾口，復原時才扣得準 */
-const hit=(s,n,k=1)=>{if(!s.cast.includes(n))return 0;let x=0;while(k--)x+=1+Math.floor(rng(`${s.seed}|hit|${s.hits++}`)()*s.max);s.miss[n]=(s.miss[n]||0)+x;return x};
+const hit=(s,n,k=1)=>{if(!s.cast.includes(n))return 0;let x=0;for(let i=0;i<k;i++)x+=1+Math.floor(rng(`${s.seed}|hit|${s.hits++}`)()*s.max);s.miss[n]=(s.miss[n]||0)+x;(s.got=s.got||[]).push({n,x,k});return x};
 const mark=(s,n)=>{s.g.got=hit(s,n);s.g.last=n};
 function setup(s){const now=typeAt(s);if(s.cur)s.pos[s.cur]=s.base+s.round+(s.g.skip||0)+1;s.cur=now;s.base=s.pos[now]||0;s.view='play';s.round=0;if(!s.keep)s.miss={};s.keep=false;s.drink={};s.force='';s.note='';const t=typeAt(s);
  s.g={cans:{open:{},turn:0},ito:{open:false,line:[]},ban:{c:{},feed:''},task:{c:{},feed:''},spy:{out:[],m:0},laugh:{c:0},know:{skip:0},truth:{skip:0},sing:{skip:0},taboo:{skip:0},three:{skip:0}}[t]||{};if(!s.used.includes(t))s.used.push(t)}
@@ -239,7 +252,7 @@ const DO={
  laugh(s,a){if((s.miss[a.n]||0)!==a.c)return false;mark(s,a.n);s.g.c++},
  stage(s){if(!s.g.c)hit(s,jester(s));s.g.c=0;s.g.last='';s.round++}};
 const FREE={begin:1,reset:1,max:1};
-function reduce(s,a){if(!FREE[a.type]&&a.k!==ctx(s))return null;const c=JSON.parse(JSON.stringify(s));if(DO[a.type](c,a)===false)return null;c.v=s.v+1;c.log=[...s.log,a.id].slice(-40);return c}
+function reduce(s,a){if(!FREE[a.type]&&a.k!==ctx(s))return null;const c=JSON.parse(JSON.stringify(s));c.got=[];if(DO[a.type](c,a)===false)return null;c.v=s.v+1;if(c.got.length)c.fx={id:a.id,got:c.got};delete c.got;c.log=[...s.log,a.id].slice(-40);return c}
 
 /* ---------- 房間連線：MQTT over WebSocket，內容用房號加密。同時連多個公共 broker，一個掛了還能玩 ---------- */
 /* 第一個走 443，公司或公共 Wi-Fi 也通；帳密是該服務公開給所有人用的 */
@@ -269,7 +282,7 @@ class Link{
 class Room{
  static async make(code){const r=new Room();r.code=code;
   const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits']);
-  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pass-and-draw/14'),iterations:150000},base,384));
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pass-and-draw/15'),iterations:150000},base,384));
   r.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
   r.topic='pnd1/'+Array.from(bits.slice(32),b=>b.toString(16).padStart(2,'0')).join('');return r}
  start(onMsg,onUp){this.links=BROKERS.map(u=>{const l=new Link(u,this.topic,async(sub,data)=>{
@@ -371,7 +384,7 @@ const qrSvg=()=>{const m=qr(roomUrl());return m?`<svg class="qr" viewBox="-3 -3 
 const btn=(t,a,o='')=>`<button class="btn ${o}" data-act="${a}">${t}</button>`;
 const isRoad=()=>!TYPES[typeAt(S)].k;
 const arrive=()=>isRoad()?btn('走到店了，結算','finish','alt'):'';
-const undo=()=>S.g.last?`<button class="undo" data-act="undo" data-v="${esc(S.g.last)}"><span>${esc(S.g.feed||`${S.g.last} 記 ${S.g.got} 口${S.g.got>1?'！':''}`)}</span><b>復原</b></button>`:'';
+const undo=()=>S.g.last?`<button class="undo" data-act="undo" data-v="${esc(S.g.last)}"><span>${esc(S.g.feed?S.g.feed+(S.g.also?'':`，記 ${S.g.got} 口`):`${S.g.last} 記 ${S.g.got} 口`)}</span><b>復原</b></button>`:'';
 /* 「他」一定要有名字：每題輪一個人當主角，吵架題輪兩個 */
 const topicAt=s=>{const[k,q]=shuffle(CHAT,rng(s.seed+'|chat'))[s.chat%CHAT.length],o=shuffle(s.cast,rng(s.seed+'|who')),n=o[s.chat%o.length],m=o[(s.chat+1)%o.length];
  return{tag:{'大家猜':`大家猜 ${n}`,'說他壞話':`說 ${n} 壞話`,'稱讚他':`稱讚 ${n}`,'兩真一假':`${n} 來，兩真一假`,'吵架題':`${n} 和 ${m} 吵`}[k]||`從 ${n} 開始，${k}`,text:/大家猜|他壞話|稱讚他/.test(k)?q.replace(/他/g,n):q}};
@@ -465,12 +478,13 @@ function paint(){
  sig=key;const T=TYPES[typeAt(S)];app.style.setProperty('--c',view==='home'||view==='lobby'||view==='setup'||view==='end'?'#ff8126':T.c);
  app.className=(view==='play'||view==='result'?'play ':'')+(fresh?'fresh':'');
  const html=(L.mode==='room'&&room&&!room.up?'<p class="net">連線中斷，正在重連…</p>':'')+V[view]();
- if(html!==drawn||fresh){drawn=html;if(fresh)app.innerHTML=html;else{const t=document.createElement('template');t.innerHTML=html;morph(app,t.content)}}
+ if(html!==drawn||fresh){drawn=html;if(fresh)app.innerHTML=html;else{const was=look(),t=document.createElement('template');t.innerHTML=html;morph(app,t.content);react(was)}}
  if(w==='who')$('#who')?.focus();
  if(fresh&&view==='board'){const n=$('#now'),b=$('#scroll');if(n)b.scrollTop=n.offsetTop-b.clientHeight/2}
+ if(fresh)arriveAt(view);
  if(view!=='home')awake();
  if(view==='play')bindHold();
- syncMarks()}
+ syncMarks();showFx()}
 const settle=()=>{if(dirty)paint()};
 function bindHold(){const h=$('#hold');if(!h)return;const html=h.innerHTML,t=typeAt(S);
  const text=()=>{const x=me();if(!S.cast.includes(x))return'下一關開始加入';if(t==='ban'&&solo()&&!passing())return `${S.g.last}：不能${banWord(S,S.g.last)}`;if(t==='ban')return S.cast.filter(n=>n!==x).map(n=>`${n}：不能${banWord(S,n)}`).join('\n');if(t==='task')return mission(S,x).text;if(t==='sing')return nth(S,SONG,S.round+S.g.skip);if(t==='taboo'){const w=nth(S,TABOO,S.round+S.g.skip);return `${w[0]}\n不能說：${w.slice(1).join('、')}`}if(t==='spy'){const i=spyInfo(S);return x===i.who?i.words[1]:i.words[0]}return String(itoNum(S,x))};
@@ -478,6 +492,43 @@ function bindHold(){const h=$('#hold');if(!h)return;const html=h.innerHTML,t=typ
  h.onpointerdown=e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch{}show()};h.onpointerup=h.onpointercancel=hide;h.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();show()}};h.onkeyup=h.onblur=hide;h.oncontextmenu=e=>e.preventDefault()}
 const sure=(k,msg)=>{if(armed===k&&Date.now()-armedAt<2600){armed='';return true}armed=k;armedAt=Date.now();toast(msg);return false};
 const marksSheet=()=>`<div class="ph"><b>改口數</b><button data-act="close">好了</button></div>${S.cast.map(n=>{const x=(S.view==='result'?S.drink:S.miss)[n]||0;return`<div class="adj">${av(n,{sad:x>0})}<button data-act="minus" data-v="${esc(n)}" ${x?'':'disabled'} aria-label="${esc(n)} 減一次">−</button><b>${x}</b><button data-act="plus" data-v="${esc(n)}" aria-label="${esc(n)} 加一次">+</button></div>`}).join('')}`;
+/* 記口數的開獎動畫：每支手機都會演，不擋按鈕。剛打開或重新整理時不補演舊的 */
+/* 動畫只負責演，不擋按鈕，也不改資料；系統設定減少動態時全部不演 */
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,SPRING='cubic-bezier(.3,1.6,.5,1)';
+const go=(el,kf,ms,o={})=>{if(el&&!calm())el.animate(kf,{duration:ms,easing:SPRING,fill:'backwards',...o})};
+const RISE=[{transform:'translateY(26px)',opacity:0},{transform:'none',opacity:1}],POP=[{transform:'scale(0)'},{transform:'none'}],FLIP=[{transform:'perspective(700px) rotateX(-85deg)',opacity:0},{transform:'none',opacity:1}];
+/* 紙花：從畫面某一點噴出去再掉下來 */
+function burst(n,y=45){if(calm())return;const box=document.createElement('div');box.className='bits';document.body.append(box);
+ for(let i=0;i<n;i++){const b=document.createElement('i'),a=Math.random()*6.28,d=90+Math.random()*190,x=Math.cos(a)*d,u=Math.sin(a)*d;b.style.cssText=`left:50%;top:${y}%;background:var(--${['yellow','green','red','orange'][i%4]})`;box.append(b);
+  b.animate([{transform:'none',opacity:1},{transform:`translate(${x}px,${u-60}px) rotate(${d*2}deg)`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate(${x*1.2}px,${u+330}px) rotate(${d*5}deg)`,opacity:0}],{duration:1100+Math.random()*700,easing:'ease-out',fill:'both'})}
+ setTimeout(()=>box.remove(),1900)}
+/* 進到新畫面 */
+function arriveAt(view){
+ [...app.querySelectorAll('.body>*')].slice(0,8).forEach((e,i)=>go(e,RISE,380,{delay:i*55}));go(app.querySelector('.foot'),[{transform:'translateY(70px)',opacity:0},{transform:'none',opacity:1}],380,{delay:90});
+ app.querySelectorAll('.grid .f').forEach((e,i)=>go(e,POP,420,{delay:120+i*45}));
+ if(view==='board'){go(app.querySelector('.sheet'),[{transform:'translateY(100%)'},{transform:'none'}],320,{easing:'ease-out'});app.querySelectorAll('.sheet h2').forEach(e=>go(e,POP,450,{delay:200}))}
+ if(view==='play'&&!calm()){const T=TYPES[typeAt(S)],w=$('#wipe');w.style.setProperty('--c',T.c);w.firstChild.textContent=T.n;w.animate([{transform:'translateX(-105%)',visibility:'visible'},{transform:'none',offset:.25,visibility:'visible'},{transform:'none',offset:.68,easing:'ease-in',visibility:'visible'},{transform:'translateX(105%)',visibility:'visible'}],{duration:900,easing:'ease-out'});go(w.firstChild,[{transform:'scale(.3) rotate(-8deg)'},{transform:'none'}],380,{delay:130})}
+ if(view==='result'){const t=app.querySelector('.tin');if(t&&!calm()){[...t.children].reverse().forEach((e,i)=>e.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0)'}],{duration:320,delay:150+i*260,easing:'ease-out',fill:'backwards'}));
+   app.querySelectorAll('.shares li').forEach((e,i)=>{go(e,[{transform:'translateX(60px)',opacity:0},{transform:'none',opacity:1}],380,{delay:200+i*110});const b=e.lastElementChild,n=parseInt(b.textContent);if(n)count(b,n,350+i*110)})}
+  if(shares().length){tone(330,.08);setTimeout(()=>tone(440,.08),260);setTimeout(()=>tone(660,.16),520)}}
+ if(view==='end'){go(app.querySelector('.f'),[{transform:'translateY(-300px) rotate(-200deg)'},{transform:'none'}],800);app.querySelectorAll('.list li').forEach((e,i)=>go(e,RISE,380,{delay:400+i*110}));setTimeout(()=>burst(40,24),420)}}
+/* 百分比往上跳；畫面中途被重畫就停，不會蓋掉正確數字 */
+function count(b,n,wait){const node=b.firstChild,end=node.data,t0=performance.now()+wait;let last=node.data='0%';
+ const f=t=>{if(node.data!==last)return;const k=Math.min(1,Math.max(0,(t-t0)/520));last=node.data=k===1?end:Math.round(n*k)+'%';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>{if(node.data===last)node.data=end},wait+700)}
+/* 同一個畫面裡，換了題目就翻牌，被記到的角色會跳 */
+const look=()=>[[...app.querySelectorAll('.say,.chat b')].map(e=>e.textContent),new Map([...app.querySelectorAll('.grid .av')].map(e=>[e.querySelector('span:not(.f)')?.textContent,e.querySelector('em')?.textContent]))];
+function react([q,m]){[...app.querySelectorAll('.say,.chat b')].forEach((e,i)=>{if(q[i]!==undefined&&q[i]!==e.textContent)go(e.closest('.chat')||e,FLIP,420)});
+ app.querySelectorAll('.grid .av').forEach(e=>{const n=e.querySelector('span:not(.f)')?.textContent,x=e.querySelector('em')?.textContent;if(m.has(n)&&m.get(n)!==x){go(e.querySelector('.f'),[{transform:'none'},{transform:'translateY(-16px) rotate(-10deg)'},{transform:'translateY(0) rotate(8deg)'},{transform:'none'}],480);go(e.querySelector('em'),[{transform:'scale(2.4)'},{transform:'none'}],420)}})}
+let fxSeen,fxT=[];
+function showFx(){const id=S.fx?S.fx.id:'';if(fxSeen===undefined||L.mode==='home'){fxSeen=id;return}if(id===fxSeen)return;fxSeen=id;if(!id)return;
+ const el=$('#fx'),got=S.fx.got,top=got.reduce((a,q)=>q.x/q.k>a.x/a.k?q:a),up=top.x>top.k,spin=up&&!calm()?650:0;
+ fxT.forEach(clearTimeout);fxT=[];
+ el.innerHTML=`<p class="fxt">${up?(top.k>1?'加倍！':['','','雙倍！','三倍！','四倍！','五倍！'][top.x]):''}</p><div class="fxr">${got.map(q=>`<div>${av(q.n,{sad:1})}<b data-x="${q.x}">+${q.x}<small> 口</small></b></div>`).join('')}</div>`;
+ el.style.setProperty('--s',got.length>1?(got.length>4?'46px':'66px'):'120px');el.className='on'+(got.length>4?' many':'')+(spin?' spin':up?' big':' one');
+ const nums=[...el.querySelectorAll('b')],put=(b,x)=>b.firstChild.data='+'+x;
+ if(spin){for(let i=0;i<9;i++)fxT.push(setTimeout(()=>{nums.forEach(b=>put(b,1+(i+(+b.dataset.x))%Math.max(2,S.max)));tone(360+i*40,.04)},i*70));
+  fxT.push(setTimeout(()=>{nums.forEach(b=>put(b,b.dataset.x));el.className=el.className.replace('spin','big');burst(26);tone(660,.1);fxT.push(setTimeout(()=>tone(990,.25),110));buzz([60,50,140])},spin))}
+ fxT.push(setTimeout(()=>el.className='',spin+(up?1500:800)))}
 /* 開著的時候，別人改了也要跟著變 */
 const syncMarks=()=>{if(!dlg.open||!dlg.querySelector('.adj'))return;if(S.view!=='play'&&S.view!=='result')return dlg.close();const t=document.createElement('template');t.innerHTML=marksSheet();morph(dlg.firstElementChild,t.content)};
 const open=h=>{dlg.innerHTML=`<div class="col">${h}</div>`;if(!dlg.open)dlg.showModal()};

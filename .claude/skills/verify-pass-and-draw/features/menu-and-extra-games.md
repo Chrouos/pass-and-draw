@@ -27,5 +27,7 @@ The 換遊戲 button in the header opens a list of every game. Played games turn
 ## Gotchas
 
 - The 換遊戲 button is not on the result screen. One can per store is split in proportion to the marks; if nobody lost, everyone shares it. People on 無酒精 are left out of the can.
-- A loss adds 1 to `S.max` marks at random. Set 固定 1 in the ≡ menu before asserting counts.
+- A loss plays `#fx` on every phone for about two seconds; it never blocks taps. `#fx.big` means the loss was multiplied.
+- A loss adds 1 to `S.max` marks at random. The default is 固定 1; the random settings are in the ≡ menu.
+- Animations never block taps. Wait for finite animations to end before a screenshot.
 - Picking a game while someone else presses start is a race. Wait for the pick to arrive.
