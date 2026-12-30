@@ -19,6 +19,8 @@ const problems = [], notes = [];
 const bad = (where, what) => { problems.push(`${where}: ${what}`); console.log(`  ✗ ${where}: ${what}`); };
 const ok = (t) => { notes.push(t); console.log(`  ✓ ${t}`); };
 
+// one screenshot at a time per Chrome, drawn by the GPU (see launch): about half the CPU of taking them in parallel
+const queue = new Map(), snap = (p, o) => { const b = p.context().browser(), r = (queue.get(b) || Promise.resolve()).then(() => p.screenshot(o)); queue.set(b, r.catch(() => {})); return r; };
 // screenshots show the settled screen: wait until entrances, the penalty reveal and confetti are over
 const still = async (p) => { await p.waitForTimeout(150); await p.waitForFunction(() => !document.querySelector('#fx.on') && !document.getAnimations().some((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity), null, { timeout: 5000 }).catch(() => bad('motion', 'an animation did not end')); };
 
@@ -30,6 +32,9 @@ function playwright() {
     return req('playwright-core');
   }
 }
+// Screenshots wait for web fonts. Thirty phones each fetching the same Google font files sometimes left one waiting for 30 s, so each file is fetched once and shared.
+const fonts = new Map(), font = (url, ua) => { if (!fonts.has(url)) fonts.set(url, (async () => { for (let i = 0; ; i++) try { const r = await fetch(url, { headers: { 'user-agent': ua }, signal: AbortSignal.timeout(6000) }); if (!r.ok) throw Error(`HTTP ${r.status}`); return { status: 200, contentType: r.headers.get('content-type'), headers: { 'access-control-allow-origin': '*' }, body: Buffer.from(await r.arrayBuffer()) }; } catch (e) { if (i === 2) { bad('font', `cannot load ${url.slice(0, 80)}: ${e.message}`); return null; } } })()); return fonts.get(url); };
+const shareFonts = (b) => { const make = b.newContext.bind(b); b.newContext = async (o) => { const c = await make(o); await c.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, async (r) => { const f = await font(r.request().url(), r.request().headers()['user-agent']); await (f ? r.fulfill(f) : r.abort()).catch(() => {}); }); return c; }; return b; };
 const TYPE = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml' };
 const serve = (dir) => new Promise((res) => {
   const s = createServer((q, r) => {
@@ -59,7 +64,8 @@ const inspect = (page) => page.evaluate(() => {
     if (e.scrollWidth > e.clientWidth + 2 && st.display !== 'inline' && st.overflow !== 'hidden') out.push(`text overflows: ${name(e)}`);
     if (st.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1) out.push(`name cut: ${name(e)}`);
   }
-  for (const e of root.querySelectorAll('.side,.hold,.chat,.undo,.sheet')) if (e.scrollHeight > e.clientHeight + 2) out.push(`content cut off: ${name(e)}`);
+  for (const e of root.querySelectorAll('.side,.hold,.chat,.undo,.sheet,.bomb')) if (e.scrollHeight > e.clientHeight + 2) out.push(`content cut off: ${name(e)}`);
+  for (const e of root.querySelectorAll('.t1')) { const p = e.getBoundingClientRect(), q = e.parentNode.getBoundingClientRect(); if (p.height > q.height + 1 || p.width > q.width + 1) out.push(`text does not fit its shape: ${name(e)}`); }
   const title = root.querySelector('#app.play .top .t'), next = title && title.nextElementSibling; if (next && title.scrollWidth > title.clientWidth + 2) out.push('title does not fit');
   const boxes = [...root.querySelectorAll('.body>*,.foot>*,.grid>*')].filter((e) => e.offsetHeight);
   for (const a of boxes) for (const b of boxes) {
@@ -72,7 +78,7 @@ const inspect = (page) => page.evaluate(() => {
 
 async function room(browser, url, names, size) {
   const ps = [];
-  const shot = async (p, n) => { await still(p); await p.screenshot({ path: path.join(OUT, `game-${n}.png`) }); for (const x of await inspect(p)) bad(`game ${n}`, x); };
+  const shot = async (p, n) => { await still(p); await snap(p, { path: path.join(OUT, `game-${n}.png`) }); for (const x of await inspect(p)) bad(`game ${n}`, x); };
   const wait = async (p, f, a, why) => { try { await p.waitForFunction(f, a, { timeout: 10000, polling: 20 }); } catch { throw Error(`timed out: ${why}`); } };
   const all = (f, a, why) => Promise.all(ps.map((p) => wait(p, f, a, why)));
   let code = '';
@@ -86,8 +92,8 @@ async function room(browser, url, names, size) {
     ps.push(p); code ||= (await p.innerText('.code')).trim();
   }
   await all((k) => people().length === k, names.length, 'everyone is listed');
-  // tap on one phone, then every phone must catch up
-  const tap = async (p, sel, nth = 0) => { const v = await ps[0].evaluate(() => S.v); await p.locator(sel).nth(nth).tap(); await all((v) => S.v > v, v, `everyone sees the tap on ${sel}`); await ps[0].waitForTimeout(50); };
+  // tap on one phone, then every phone must catch up; a phone draws an update one frame after it arrives
+  const tap = async (p, sel, nth = 0) => { const v = await ps[0].evaluate(() => S.v); await p.locator(sel).nth(nth).tap(); await all((v) => S.v > v, v, `everyone sees the tap on ${sel}`); await Promise.all(ps.map((p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))))); };
   const close = async () => { await ps[0].evaluate(async () => { for (const k of Object.keys(P)) await room.pub('p/' + k, null); await room.pub('s', null); }).catch(() => {}); await ps[0].waitForTimeout(200); };
   return { ps, tap, all, wait, shot, close };
 }
@@ -164,7 +170,7 @@ async function walk(browser, url, from, to) {
         let x = 1; for (let i = 0; i < 25 && x < 2; i++) { const was = await h.evaluate(() => S.miss[S.cast[2]] || 0); await tap(ps[0], '.grid [data-act=call]', 2); x = await h.evaluate((was) => S.miss[S.cast[2]] - was, was); }
         await Promise.all(ps.slice(0, 2).map((p) => p.waitForSelector('#fx.on.big', { timeout: 4000 }))); await h.waitForTimeout(500);
         const said = await Promise.all(ps.slice(0, 2).map((p) => p.innerText('#fx'))); if (said.some((s) => !s.includes(`+${x}`) || !s.includes(names[2]) || !/雙倍|三倍/.test(s))) bad('multiplier', `added ${x}, phones said ${said}`);
-        await h.screenshot({ path: path.join(OUT, 'game-multiplier.png') }); await h.waitForFunction(() => !document.querySelector('#fx.on'), null, { timeout: 4000 });
+        await snap(h, { path: path.join(OUT, 'game-multiplier.png') }); await h.waitForFunction(() => !document.querySelector('#fx.on'), null, { timeout: 4000 });
       }
       if (!['vote', 'spy'].includes(t)) await shot(h, `${id}-leg${leg}-play`);
       if (t !== 'spy') {
@@ -262,7 +268,7 @@ async function extras(browser, url, list) {
 }
 async function edges(browser, url) {
   const p = await (await browser.newContext({ viewport: { width: 375, height: 580 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
-  const shot = async (n) => { await still(p); await p.screenshot({ path: path.join(OUT, `game-${n}.png`) }); for (const x of await inspect(p)) bad(`game ${n}`, x); };
+  const shot = async (n) => { await still(p); await snap(p, { path: path.join(OUT, `game-${n}.png`) }); for (const x of await inspect(p)) bad(`game ${n}`, x); };
   await p.goto(url + '/'); await shot('01-home'); await p.tap('[data-act=create]'); await p.waitForTimeout(150); if (!/名字/.test(await p.innerText('#toast'))) bad('home', 'no hint when the name is empty');
   await p.fill('#name', '測試'); await p.fill('#code', 'ZZ99'); await p.tap('form button'); await p.waitForFunction(() => /找不到/.test(document.querySelector('#toast').innerText), null, { timeout: 12000 }); await shot('e-wrong-code'); ok('empty name and wrong room code are explained');
   await p.tap('[data-act=solo]'); if (await p.locator('#toast.on').count()) bad('home', 'old hint stays after changing screen'); for (let i = 1; i <= 12; i++) { await p.fill('#who', '玩家' + i); await p.tap('form button'); if (await p.inputValue('#who')) bad('home', 'the name stays in the box after 加入'); }
@@ -279,7 +285,7 @@ async function edges(browser, url) {
     if (i === 1 || i === 12) { const t = await secretHold(r, p, `e-solo-12-peek${i}`); if (t.split('\n').length !== 11 || t.split('\n').some((l) => l.startsWith(`玩家${i}：`))) bad('pass', `玩家${i} sees the wrong list`); }
     await p.tap('[data-act=passed]');
   }
-  await shot('e-solo-12-ban'); await p.tap('[data-act=marks]'); await p.waitForTimeout(300); await p.screenshot({ path: path.join(OUT, 'game-e-solo-12-marks.png') }); await p.tap('dialog [data-act=close]'); await p.locator('.grid button').nth(4).tap(); const again = await secretHold(r, p, 'e-solo-12-new'); if (!/^玩家5：不能/.test(again) || again.includes('\n')) bad('pass', `after a catch the phone shows: ${again}`);
+  await shot('e-solo-12-ban'); await p.tap('[data-act=marks]'); await p.waitForTimeout(300); await snap(p, { path: path.join(OUT, 'game-e-solo-12-marks.png') }); await p.tap('dialog [data-act=close]'); await p.locator('.grid button').nth(4).tap(); const again = await secretHold(r, p, 'e-solo-12-new'); if (!/^玩家5：不能/.test(again) || again.includes('\n')) bad('pass', `after a catch the phone shows: ${again}`);
   await p.tap('[data-act=repass]'); if (!/手機給 玩家1$/.test(await p.innerText('.say'))) bad('pass', 'passing again does not restart'); for (let i = 0; i < 12; i++) await p.tap('[data-act=passed]');
   for (let i = 0; i < 12; i++) for (let k = 0; k <= i % 6; k++) await p.locator('.grid button').nth(i).tap(); await p.tap('[data-act=finish]'); await shot('e-solo-12-result'); await p.evaluate(() => { P[Object.keys(P)[11]].s = true; paint(); }); await shot('e-solo-12-soft'); if (!/無酒精/.test(await p.innerText('.shares')) || (await p.evaluate(() => shares().some((q) => q.n === '玩家12') || shares().reduce((x, q) => x + q.p, 0) !== 100))) bad('result', 'a person on 無酒精 still shares the can'); await p.evaluate(() => { P[Object.keys(P)[11]].s = false; paint(); }); const big = await p.evaluate(() => Object.values(S.drink)); if (big.length !== 12) bad('result', `marks were ${big}`);
   for (const t of ['spy', 'task', 'ito']) {
@@ -330,7 +336,7 @@ async function controls(browser, url) {
     await play('clock'); await h.tap('#clk'); await h.waitForTimeout(200); await h.tap('#clk'); await h.waitForSelector('[data-act=force]'); await shot(h, 'c-force-waiting'); await tap(h, '[data-act=force]');
     await all(() => document.querySelectorAll('.body .list li').length === 1, null, '不等了 shows the answers so far'); await shot(ps[1], 'c-force');
     // one tap only warns, the second skips; skip to the last leg
-    for (let leg = await h.evaluate(() => S.stop), i = 0; leg < 9; leg++, i++) { const q = ps[i % 4]; await menu(q, 'skip'); if (!i) { await shot(q, 'c-skip-confirm'); if ((await h.evaluate(() => S.stop)) !== leg) bad('skip', 'one tap already skips'); } await q.tap('dialog [data-act=skip]'); await all((n) => S.stop === n && S.view === 'board', leg + 1, `skipped to leg ${leg + 2}`); }
+    for (let leg = await h.evaluate(() => S.stop), i = 0; leg < 9; leg++, i++) { const q = ps[i % 4]; await menu(q, 'skip'); if (!i) { if (!/再按一次/.test(await q.innerText('dialog [data-act=skip]'))) bad('skip', 'the button does not ask for a second tap'); await shot(q, 'c-skip-confirm'); if ((await h.evaluate(() => S.stop)) !== leg) bad('skip', 'one tap already skips'); } await q.tap('dialog [data-act=skip]'); await all((n) => S.stop === n && S.view === 'board', leg + 1, `skipped to leg ${leg + 2}`); }
     await play('chain'); for (const n of ['Kevin', '小美']) await tap(h, `.grid [data-act=call][data-v="${n}"]`); await tap(h, '[data-act=finish]');
     await all(() => { const t = document.querySelector('.shares').innerText; return /小美\s*100%/.test(t) && /Kevin\s*無酒精/.test(t); }, null, '無酒精 keeps out of the can'); await shot(ps[2], 'c-soft-result');
     await tap(h, '[data-act=next]'); await all(() => S.view === 'end', null, 'end'); await tap(ps[1], '[data-act=extra]'); await all(() => /加時賽 1/.test(document.querySelector('.sheet').innerText), null, '還早，繼續玩 opens an extra leg'); await shot(h, 'c-extra');
@@ -344,7 +350,7 @@ async function controls(browser, url) {
 /* Rooms are independent, so they run at once, two or three per Chrome: all in one Chrome makes screenshots time out. */
 async function game(chrome) {
   const s = LIVE ? { url: LIVE, stop() {} } : await serve(path.join(ROOT, 'game'));
-  const run = async (b, n, f) => { const t0 = Date.now(); try { await f(b, s.url); } catch (e) { bad(n, e.message.split('\n')[0]); } console.log(`  · ${n} took ${Math.round((Date.now() - t0) / 1000)} s`); };
+  const run = async (b, n, f) => { const t0 = Date.now(); try { await f(b, s.url); } catch (e) { bad(n, e.message.split('\n')[0]); console.log(e.stack.replace(/^/gm, '    ')); } console.log(`  · ${n} took ${Math.round((Date.now() - t0) / 1000)} s`); };
   const spare = (b, l) => run(b, `spare games ${l[0]}..${l.at(-1)}`, (b, u) => extras(b, u, l)), legs = (b, x, y) => run(b, `legs ${x}-${y}`, (b, u) => walk(b, u, x, y));
   try {
     const [a, b, c] = await Promise.all([chrome(), chrome(), chrome()]);
@@ -360,7 +366,7 @@ async function deck(chrome) {
     await Promise.all([0, 1, 2].map(async () => { for (let n; (n = jobs.shift()); ) {
       const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('pageerror', (e) => bad(`deck ${n}`, `script error ${e.message}`));
       await p.goto(`${s.url}/s/nye-drink-run?p=${n}`); await p.waitForTimeout(900); await p.keyboard.press('f'); await p.waitForTimeout(n === last ? 7500 : 4300);
-      await p.screenshot({ path: path.join(OUT, `deck-${String(n).padStart(2, '0')}.png`) }); await p.close(); } }));
+      await snap(p, { path: path.join(OUT, `deck-${String(n).padStart(2, '0')}.png`) }); await p.close(); } }));
     const g = readFileSync(path.join(ROOT, 'game/index.html'), 'utf8'), list = (k) => new Function(`return ${g.match(new RegExp(`const ${k}=(\\[[\\s\\S]*?\\]);`))[1]}`)();
     const names = Object.fromEntries([...g.matchAll(/^ (\w+):\{n:'([^']+)'/gm)].map((m) => [m[1], m[2]])), stops = list('STOPS'), gap = list('GAP');
     list('LEVELS').forEach((t, i) => { const l = src.match(new RegExp(`const L${i + 1} = .*`))[0]; for (const [w, x] of [['store', `走去 ${stops[i][0]}`], ['game', names[t]], ['distance', `約 ${gap[i]} 公尺`]]) if (!l.includes(x)) bad(`deck level ${i + 1}`, `${w} differs from the game (${x})`); });
@@ -375,7 +381,7 @@ async function sheets(browser) {
     for (let i = 0; i < l.length; i += per) {
       const html = path.join(OUT, 'sheet.html');
       writeFileSync(html, `<meta charset="utf-8"><body style="margin:8px;display:flex;flex-wrap:wrap;gap:10px;background:#888;font:14px sans-serif">${l.slice(i, i + per).map((f) => `<div style="width:${w}px"><div>${f.slice(5, -4)}</div><img width="${w}" src="${encodeURIComponent(f)}"></div>`).join('')}`);
-      await p.goto(pathToFileURL(html).href); await p.screenshot({ path: path.join(OUT, `sheet-${kind}-${i / per + 1}.png`), fullPage: true }); rmSync(html);
+      await p.goto(pathToFileURL(html).href); await snap(p, { path: path.join(OUT, `sheet-${kind}-${i / per + 1}.png`), fullPage: true }); rmSync(html);
     }
   }
   await p.close();
@@ -393,7 +399,7 @@ if (!['doctor', 'game', 'deck', 'all'].includes(cmd)) { console.error('usage: ve
 await doctor();
 if (cmd !== 'doctor' && !problems.length) {
   mkdirSync(OUT, { recursive: true });
-  const { chromium } = playwright(), opened = [], chrome = async () => { const b = await chromium.launch({ executablePath: CHROME }); opened.push(b); return b; };
+  const { chromium } = playwright(), opened = [], chrome = async () => { const b = await chromium.launch({ executablePath: CHROME, args: process.platform === 'darwin' ? ['--use-angle=metal'] : [] }); opened.push(b); return shareFonts(b); };
   try { await Promise.all([cmd !== 'deck' && game(chrome), cmd !== 'game' && deck(chrome)]); await sheets(opened[0]); } catch (e) { bad(cmd, e.message.split('\n')[0]); } finally { await Promise.all(opened.map((b) => b.close())); }
   writeFileSync(path.join(OUT, 'report.txt'), [`target ${LIVE || 'this checkout'}`, ...notes.map((n) => 'ok   ' + n), ...problems.map((n) => 'FAIL ' + n)].join('\n') + '\n');
   console.log('evidence', OUT);

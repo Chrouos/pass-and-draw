@@ -18,7 +18,7 @@ Each of the ten legs has a game that runs until the group reaches the store. The
 - **Catch and undo.** Tap a face or `[data-act=did]`, then `[data-act=undo]`. The badge goes down.
 - **熟不熟.** One player answers about another, who judges. `[data-act=knew]`, `[data-act=dunno]`, and `[data-act=other]` to skip. The two names must differ.
 - **Pointing.** In 誰最可能 everyone points in person and one phone taps `[data-act=point]`; that marks and moves on. In 誰是臥底 one tap on `[data-act=accuse]` settles it, and a wrong one can be undone. There are no turn buttons.
-- **Shouting.** In 心有靈犀 and 我從來沒有 people shout or raise hands, and any phone taps the losers with `[data-act=tag]`.
+- **Out loud.** In 心有靈犀 people say which side they pick, in 我從來沒有 they raise hands, and any phone taps the losers with `[data-act=tag]`.
 - **被抓包 and 再來一場.** In 秘密任務 `[data-act=busted]` marks the player who pressed it. After 誰是臥底 ends, `[data-act=respy]` deals new words.
 - **Extra leg.** On the end screen `[data-act=extra]` opens 加時賽 1 on every phone.
 - **Design rule.** Everyone is standing together. A phone only deals questions and secrets, times things, and records who drinks. Do not add buttons for what people can say or point at.

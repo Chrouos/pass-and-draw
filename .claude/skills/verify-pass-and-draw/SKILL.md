@@ -18,7 +18,7 @@ node .claude/skills/verify-pass-and-draw/scripts/verify.mjs all          # this 
 node .claude/skills/verify-pass-and-draw/scripts/verify.mjs all --live   # the published site
 ```
 
-`game` or `deck` in place of `all` runs one surface. `all` already runs both, and every room, at the same time; do not start a second run beside it, because a busy computer makes screenshots time out. The first run installs `playwright-core` in the system temp folder, never in this repo. Set `CHROME` if Google Chrome is not in `/Applications`.
+`game` or `deck` in place of `all` runs one surface. `all` already runs both, and every room, at the same time; do not start a second run beside it. A failed room prints the full Playwright log; read that before blaming load. The first run installs `playwright-core` in the system temp folder, never in this repo. Set `CHROME` if Google Chrome is not in `/Applications`.
 
 The user's own dev server on port 5173 is not involved. Do not stop it.
 

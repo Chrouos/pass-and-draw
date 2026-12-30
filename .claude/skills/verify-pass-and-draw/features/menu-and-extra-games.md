@@ -18,7 +18,7 @@ The 換遊戲 button in the header opens a list of every game. Played games turn
 
 - **Pick.** `[data-act=games]`, `[data-act=pick][data-v=<type>]`, `[data-act=go]`, play to the result.
 - **Mid-leg change.** Give someone a mark, change game, and start. Everyone must be back to zero. The sheet warns about it when someone has marks.
-- **Skip.** `[data-act=menu]`, then `[data-act=skip]` twice. One tap only warns. Every phone moves to the next leg.
+- **Skip.** `[data-act=menu]`, then `[data-act=skip]` twice. After one tap the button itself turns red and says 再按一次就跳過. Every phone moves to the next leg.
 - **Sound.** `[data-act=mute]` flips the switch, and it stays off after a reload. Nobody listens to the sound itself.
 - **不等了.** In a game where everyone answers, `[data-act=force]` shows the answers so far on every phone.
 - **Grey and random.** Played games have class `used`. `[data-act=lucky]` must give one that is not grey.
