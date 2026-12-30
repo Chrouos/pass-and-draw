@@ -463,17 +463,16 @@ const BanDemo = () => (
   </Replay>
 );
 
-const TaskDemo = () => (
+const HumDemo = () => (
   <Replay every={5.5}>
-    <Fx name="nye-flip" delay={0.2} dur={0.7} style={{ position: 'absolute', left: 90, top: 50, width: 540, height: 200, borderRadius: 24, background: '#f79bbb', color: INK, textAlign: 'center', fontWeight: 900 }}>
-      <div style={{ marginTop: 26, fontSize: 34, lineHeight: 1.4 }}>你的秘密任務</div>
-      <div style={{ fontSize: 56, lineHeight: 1.6 }}>讓他說「不要」</div>
-    </Fx>
-    <Face x={90} y={340} i={1} size={140} />
-    <Face x={490} y={340} i={0} size={140} />
-    <Tag x={240} y={300} w={230} d={1.1} size={42}>要喝嗎？</Tag>
-    <Tag x={270} y={400} w={200} d={1.8} c={YELLOW} size={48}>不要！</Tag>
-    <Stamp x={480} y={350} d={2.5} />
+    <Face x={60} y={250} i={0} size={200} />
+    <Tag x={40} y={40} w={300} c={ORANGE} d={0.1}>告白氣球</Tag>
+    <Tag x={30} y={150} w={330} d={0.7}>哼～哼哼～</Tag>
+    <Face x={420} y={200} i={1} size={120} />
+    <Face x={560} y={200} i={2} size={120} />
+    <Tag x={400} y={90} w={290} d={1.4} c={YELLOW}>小幸運？</Tag>
+    <Tag x={400} y={350} w={290} d={2} c={YELLOW}>稻香？</Tag>
+    <Stamp x={170} y={340} d={2.8} />
   </Replay>
 );
 
@@ -506,29 +505,42 @@ const ChainDemo = () => (
   </Replay>
 );
 
-const LaughDemo = () => (
-  <Replay every={5}>
-    <Face x={60} y={250} i={0} size={220} />
-    <Fx name="nye-up" delay={0.4} style={{ position: 'absolute', left: 40, top: 40, width: 640, fontSize: 46, fontWeight: 900, lineHeight: 1.4 }}>「為什麼飛機飛那麼高<br />不會撞到星星？」</Fx>
-    <Loop name="nye-shiver" dur={0.09} alternate ease="linear" style={{ position: 'absolute', left: 430, top: 250, width: 220, height: 220 }}>
-      <Face x={0} y={0} i={3} size={220} flat />
-    </Loop>
-    <Fx name="nye-pop" delay={2} dur={0.4} style={{ position: 'absolute', left: 310, top: 190, fontSize: 90, fontWeight: 900, lineHeight: 1.2, color: YELLOW }}>噗哈哈</Fx>
-    <Stamp x={450} y={330} d={2.6} />
+const ItoDemo = () => (
+  <Replay every={6}>
+    <Tag x={110} y={26} w={500} c={ORANGE} d={0.1}>半夜的宵夜多罪惡</Tag>
+    <Face x={60} y={236} i={0} size={150} />
+    <Face x={285} y={236} i={1} size={150} />
+    <Face x={510} y={236} i={2} size={150} />
+    <Tag x={35} y={134} w={200} d={0.7}>沙拉</Tag>
+    <Tag x={260} y={134} w={200} d={1.2}>鹹酥雞</Tag>
+    <Tag x={485} y={134} w={200} d={1.7}>優格</Tag>
+    <Tag x={60} y={400} w={150} c={YELLOW} d={2.6}>8</Tag>
+    <Tag x={285} y={400} w={150} c={YELLOW} d={2.8}>91</Tag>
+    <Tag x={510} y={400} w={150} c={RED} ink="#ffffff" d={3}>74</Tag>
+    <Stamp x={485} y={250} d={3.6} />
   </Replay>
 );
 
-const SevenDemo = () => (
-  <Replay every={6}>
-    <Tag x={30} y={50} w={150} d={0.1}>5</Tag>
-    <Tag x={200} y={50} w={150} d={0.6}>6</Tag>
-    <Tag x={370} y={50} w={320} d={1.1} c={YELLOW}>拍手！</Tag>
-    <Tag x={30} y={180} w={150} d={1.6}>8</Tag>
-    <Tag x={200} y={180} w={150} d={2.1}>…</Tag>
-    <Tag x={370} y={180} w={150} d={2.6}>16</Tag>
-    <Tag x={540} y={180} w={150} d={3.1} c={RED} ink="#ffffff">17</Tag>
-    <Face x={300} y={340} i={3} size={140} />
-    <Stamp x={440} y={360} d={3.5} />
+const TruthDemo = () => (
+  <Replay every={5.5}>
+    <Tag x={80} y={40} w={560} d={0.1}>最近一次心動是？</Tag>
+    <Face x={270} y={206} i={1} size={180} />
+    <Tag x={40} y={150} w={200} d={1.1} c={YELLOW}>快說！</Tag>
+    <Tag x={480} y={150} w={200} d={1.4} c={YELLOW}>誰啊？</Tag>
+    <Tag x={200} y={400} w={320} d={2.2} c={RED} ink="#ffffff">我不敢說…</Tag>
+    <Stamp x={450} y={262} d={3} />
+  </Replay>
+);
+
+const TabooDemo = () => (
+  <Replay every={5.5}>
+    <Tag x={160} y={30} w={400} c={ORANGE} d={0.1}>珍珠奶茶</Tag>
+    <Tag x={40} y={140} w={200} c={RED} ink="#ffffff" d={0.4}>不說喝</Tag>
+    <Tag x={260} y={140} w={200} c={RED} ink="#ffffff" d={0.5}>不說茶</Tag>
+    <Tag x={480} y={140} w={200} c={RED} ink="#ffffff" d={0.6}>不說黑</Tag>
+    <Face x={90} y={280} i={3} size={180} />
+    <Tag x={310} y={250} w={380} d={1.4}>一種甜的茶…</Tag>
+    <Stamp x={330} y={360} d={2.4} text="說溜嘴" />
   </Replay>
 );
 
@@ -539,7 +551,7 @@ const KnowDemo = () => (
     <Face x={460} y={250} i={0} size={170} />
     <Tag x={400} y={150} w={290} d={1.1} c={YELLOW}>呃……18？</Tag>
     <Tag x={70} y={150} w={210} d={2.2} c={RED} ink="#ffffff">錯！</Tag>
-    <Stamp x={450} y={385} d={3} />
+    <Stamp x={450} y={360} d={3} />
   </Replay>
 );
 
@@ -602,14 +614,14 @@ const FAMILY = '#1769c2';
 
 const L1 = () => <Level n={1} store="走去 7-11 忠聯" brand={SEVEN} game="禁語" a="一句話不能說，或一個動作不能做" b="只有別人知道，誰犯了就點他" lose="犯了記一次" next="約 450 公尺" demo={<BanDemo />} />;
 const L2 = () => <Level n={2} store="走去 7-11 統聯" brand={SEVEN} game="誰最可能" a="看題目，數到三一起指人" b="點最多人指的那個" lose="被指最多的記一次" next="約 200 公尺，到了有廁所" demo={<VoteDemo />} />;
-const L3 = () => <Level n={3} store="走去 全家 建南" brand={FAMILY} game="秘密任務" a="偷偷讓目標中計" b="完成就換下一個任務" lose="中計或被抓包記一次" next="約 600 公尺" demo={<TaskDemo />} />;
+const L3 = () => <Level n={3} store="走去 全家 建南" brand={FAMILY} game="猜歌" a="一個人偷看歌名，用哼的" b="不能唱歌詞，大家一起猜" lose="沒人猜到記一次" next="約 600 公尺" demo={<HumDemo />} />;
 const L4 = () => <Level n={4} store="走去 7-11 義村" brand={SEVEN} game="心有靈犀" a="二選一，數到三一起喊" b="點人少的那邊" lose="人少的那邊記一次" next="約 200 公尺" demo={<SameDemo />} />;
 const L5 = () => <Level n={5} store="走去 7-11 佑安" brand={SEVEN} game="大聲接龍" a="手機出題，照順序大聲接" b="不能重複，也不能停" lose="卡住的記一次" next="約 250 公尺" demo={<ChainDemo />} />;
-const L6 = () => <Level n={6} store="走去 7-11 建忠" brand={SEVEN} game="不准笑" a="一個人邊走邊搞笑" b="其他人忍住" lose="笑出來記一次" next="約 250 公尺" demo={<LaughDemo />} />;
+const L6 = () => <Level n={6} store="走去 7-11 建忠" brand={SEVEN} game="你說我猜" a="偷看一個詞，形容給大家猜" b="有三個字眼不能說" lose="說溜嘴記一次" next="約 250 公尺" demo={<TabooDemo />} />;
 const L7 = () => <Level n={7} store="走去 7-11 錢忠" brand={SEVEN} game="誰是臥底" a="看自己的詞，輪流形容" b="一起指出詞不一樣的人" lose="指錯或被抓到記一次" next="約 400 公尺，到了有廁所" demo={<SpyDemo />} />;
-const L8 = () => <Level n={8} store="走去 全家 忠愛" brand={FAMILY} game="數七" a="輪流大聲數" b="有 7 或 7 的倍數要拍手" lose="數錯記一次" next="約 150 公尺" demo={<SevenDemo />} />;
-const L9 = () => <Level n={9} store="走去 7-11 敦南" brand={SEVEN} game="熟不熟" a="抽一題，問你懂不懂朋友" b="被問到的那個人說了算" lose="答不出來記一次" next="約 200 公尺" demo={<KnowDemo />} />;
-const L10 = () => <Level n={10} store="走去 7-11 敦仁" brand={SEVEN} game="禁語" a="一句話不能說，或一個動作不能做" b="只有別人知道，誰犯了就點他" lose="犯了記一次" next="約 350 公尺，到了有廁所" demo={<BanDemo />} />;
+const L8 = () => <Level n={8} store="走去 全家 忠愛" brand={FAMILY} game="默契數字" a="偷看數字，用題目舉例" b="公布數字，直接點誰喝" lose="被點到記一次" next="約 150 公尺" demo={<ItoDemo />} />;
+const L9 = () => <Level n={9} store="走去 7-11 敦南" brand={SEVEN} game="真心話" a="抽到誰，誰老實回答" b="不想答也可以，照樣要喝" lose="不敢說記一次" next="約 200 公尺" demo={<TruthDemo />} />;
+const L10 = () => <Level n={10} store="走去 7-11 敦仁" brand={SEVEN} game="熟不熟" a="抽一題，問你懂不懂朋友" b="被問到的那個人說了算" lose="答不出來記一次" next="約 350 公尺，到了有廁所" demo={<KnowDemo />} />;
 
 const WhereBoard = () => (
   <>

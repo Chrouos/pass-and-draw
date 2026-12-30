@@ -143,7 +143,15 @@ async function walk(browser, url) {
           await tap(ps[i], i ? '[data-act=dunno]' : '[data-act=knew]');
         }
         await tap(ps[3], '[data-act=undo]');
-      } else for (let i = 0; i < 3; i++) await tap(ps[i], `.grid [data-act=${t === 'laugh' ? 'laugh' : 'call'}]`, i % 2);
+      } else if (t === 'ito') {
+        const nums = []; for (const p of ps) nums.push(+(await secretHold(r, p, `${id}-ito-number-${names[ps.indexOf(p)]}`))); if (new Set(nums).size !== 4 || nums.some((n) => !(n >= 1 && n <= 100))) bad('默契數字', `numbers were ${nums}`);
+        await tap(ps[1], '[data-act=reveal]'); await tap(ps[2], '[data-act=loser]', 0);
+      } else if (t === 'taboo' || t === 'hum') {
+        for (let q = 0; q < 2; q++) { const star = names.indexOf(await h.evaluate(() => star(S))), holds = await Promise.all(ps.map((p) => p.locator('#hold').count())); if (holds.some((n, i) => n !== +(i === star))) bad(t, 'the secret is offered to the wrong phone'); await secretHold(r, ps[star], `${id}-${t}-secret${q}`); await tap(ps[q], q ? '[data-act=dunno]' : '[data-act=knew]'); }
+      } else if (t === 'truth') {
+        const was = await h.innerText('.chat'); await tap(ps[1], '[data-act=other]'); if ((await h.innerText('.chat')) === was) bad('真心話', 'skip shows the same question');
+        await tap(ps[2], '[data-act=knew]'); await tap(ps[3], '[data-act=dunno]');
+      } else for (let i = 0; i < 3; i++) await tap(ps[i], '.grid [data-act=call]', i % 2);
       if (leg === 5) {
         // a multiplied loss is announced on every phone with the amount that was really added, then gets out of the way
         let x = 1; for (let i = 0; i < 25 && x < 2; i++) { const was = await h.evaluate(() => S.miss[S.cast[2]] || 0); await tap(ps[0], '.grid [data-act=call]', 2); x = await h.evaluate((was) => S.miss[S.cast[2]] - was, was); }
@@ -201,16 +209,22 @@ async function extras(browser, url, list) {
           await tap(ps[2], '[data-act=skipq]');
         }
       }
-      else if (['truth', 'three', 'sing', 'taboo'].includes(t)) {
+      else if (['truth', 'three', 'sing', 'taboo', 'hum'].includes(t)) {
         for (let q = 0; q < 3; q++) {
           const seers = await h.evaluate(() => typeAt(S) === 'sing' ? trio(S).slice(0, 2) : [star(S)]), star = names.indexOf(seers[0]), holds = await Promise.all(ps.map((p) => p.locator('#hold').count()));
-          if (t === 'sing' || t === 'taboo') { if (holds.some((n, i) => n !== +seers.includes(names[i]))) bad(t, 'the secret is offered to the wrong phone'); const a = await secretHold(r, ps[star], `x-${t}-secret${q}`); await tap(ps[star], '[data-act=other]'); if (a === (await secretHold(r, ps[star], `x-${t}-secret${q}b`))) bad(t, 'skip keeps the same secret'); }
+          if (['sing', 'taboo', 'hum'].includes(t)) { if (holds.some((n, i) => n !== +seers.includes(names[i]))) bad(t, 'the secret is offered to the wrong phone'); const a = await secretHold(r, ps[star], `x-${t}-secret${q}`); await tap(ps[star], '[data-act=other]'); if (a === (await secretHold(r, ps[star], `x-${t}-secret${q}b`))) bad(t, 'skip keeps the same secret'); }
           else { const a = await h.innerText('.chat'); await tap(ps[q], '[data-act=other]'); if (a === (await h.innerText('.chat'))) bad(t, 'skip keeps the same question'); }
           if (t === 'sing' && q) for (const p of ps) await shot(p, `x-sing-${q}-${names[ps.indexOf(p)]}`);
           if (t === 'sing' && q === 2) { const before = await h.evaluate(() => JSON.stringify(S.miss)); await tap(ps[0], '[data-act=undo]').catch(() => bad(t, 'no undo')); if (!(await h.evaluate(() => Object.values(S.miss).every((n) => n === 0)))) bad(t, `undo left marks, before ${before}`); }
           await tap(ps[(q + 1) % 4], q ? '[data-act=dunno]' : '[data-act=knew]');
         }
         if (t !== 'sing') { await shot(h, `x-${t}-play`); await tap(ps[2], '[data-act=undo]'); }
+      } else if (t === 'task' || t === 'seven') {
+        for (let i = 0; i < 3; i++) await tap(ps[i], t === 'task' ? '[data-act=did]' : '.grid [data-act=call]', t === 'task' ? 0 : i); await tap(ps[3], '[data-act=undo]');
+        const sum = await h.evaluate(() => Object.values(S.miss).reduce((a, b) => a + b, 0)); if (sum !== 2) bad(t, `three marks and one undo gave ${sum}`);
+      } else if (t === 'laugh') {
+        for (const i of [0, 1, 0]) await tap(ps[i], '.grid [data-act=laugh]', i); await tap(ps[2], '[data-act=undo]'); await tap(ps[3], '[data-act=stage]'); await tap(ps[1], '[data-act=stage]');
+        const sum = await h.evaluate(() => Object.values(S.miss).reduce((a, b) => a + b, 0)); if (sum !== 3) bad(t, `two laughs and one silent act gave ${sum} marks`);
       } else if (t === 'never') {
         for (let q = 0; q < 2; q++) { await tap(ps[q], '.grid [data-act=tag]', q); await tap(ps[3], '.grid [data-act=tag]', 2); await shot(h, `x-never-${q}`); await tap(ps[q], '[data-act=skipq]'); }
         if ((await h.evaluate(() => S.cast.map((n) => S.miss[n] || 0).join())) !== '1,1,2,0') bad(t, 'marks are wrong');
@@ -239,7 +253,7 @@ async function edges(browser, url) {
   const shot = async (n) => { await still(p); await p.screenshot({ path: path.join(OUT, `game-${n}.png`) }); for (const x of await inspect(p)) bad(`game ${n}`, x); };
   await p.goto(url + '/'); await shot('01-home'); await p.tap('[data-act=create]'); await p.waitForTimeout(150); if (!/名字/.test(await p.innerText('#toast'))) bad('home', 'no hint when the name is empty');
   await p.fill('#name', '測試'); await p.fill('#code', 'ZZ99'); await p.tap('form button'); await p.waitForFunction(() => /找不到/.test(document.querySelector('#toast').innerText), null, { timeout: 12000 }); await shot('e-wrong-code'); ok('empty name and wrong room code are explained');
-  await p.tap('[data-act=solo]'); if (await p.locator('#toast.on').count()) bad('home', 'old hint stays after changing screen'); for (let i = 1; i <= 12; i++) { await p.fill('#who', '玩家' + i); await p.tap('form button'); }
+  await p.tap('[data-act=solo]'); if (await p.locator('#toast.on').count()) bad('home', 'old hint stays after changing screen'); for (let i = 1; i <= 12; i++) { await p.fill('#who', '玩家' + i); await p.tap('form button'); if (await p.inputValue('#who')) bad('home', 'the name stays in the box after 加入'); }
   await shot('e-solo-12'); await p.tap('[data-act=begin]');
   // a random loss gives 1..max, undo takes back exactly that, and A 2 : B 1 is 67 : 33
   const roll = await p.evaluate(() => { const s = { ...blank(), seed: 'T', cast: ['a', 'b', 'c'], view: 'play', max: 3, g: { c: { a: 0 } } }, got = {}; for (let i = 0; i < 300; i++) { const was = s.miss.a || 0; mark(s, 'a'); got[s.miss.a - was] = 1; if (i % 2) { DO.undo(s, { n: 'a' }); if (s.miss.a !== was) return 'undo is wrong'; } } return Object.keys(got).join() + ' ' + split([['a', 2], ['b', 1], ['c', 0]]).map((q) => q.n + q.p).join(); });
@@ -282,7 +296,7 @@ async function edges(browser, url) {
 async function game(browser) {
   const s = LIVE ? { url: LIVE, stop() {} } : await serve(path.join(ROOT, 'game'));
   const run = async (n, f) => { try { await f(browser, s.url); } catch (e) { bad(n, e.message.split('\n')[0]); } };
-  try { await Promise.all([run('walk', walk), run('spare games', (b, u) => extras(b, u, ['cans', 'ito', 'never', 'truth'])), run('spare games', (b, u) => extras(b, u, ['clock', 'react', 'dice', 'three', 'sing', 'taboo'])), run('edges', edges)]); } finally { s.stop(); }
+  try { await Promise.all([run('walk', walk), run('spare games', (b, u) => extras(b, u, ['cans', 'ito', 'never', 'truth'])), run('spare games', (b, u) => extras(b, u, ['clock', 'react', 'dice', 'sing'])), run('spare games', (b, u) => extras(b, u, ['task', 'seven', 'laugh', 'three', 'taboo', 'hum'])), run('edges', edges)]); } finally { s.stop(); }
 }
 async function deck(browser) {
   if (!LIVE) execFileSync('pnpm', ['build'], { cwd: ROOT, stdio: 'pipe' });

@@ -138,8 +138,8 @@ const CHAT=[['輪流說','今年最扯的一天是哪天？'],['輪流說','今�
 ['說他壞話','每人說一個他的缺點，再補一個優點'],['說他壞話','用一種動物形容他，要說理由'],['說他壞話','他喝醉會變怎樣？'],['稱讚他','每人說一件他今年做得很好的事'],['稱讚他','第一次見到他的印象是什麼？'],['稱讚他','如果他是超商商品，會是哪一個？'],
 ['兩真一假','說三件自己的事，讓大家抓出假的'],['兩真一假','說三件今年發生的事，讓大家抓出假的'],['故事接龍','「那天我走進超商……」每人接一句'],['故事接龍','「2027 年的第一天……」每人接一句'],
 ['吵架題','鹹粽還是甜粽？要說服對面的人'],['吵架題','訊息已讀不回算不算沒禮貌？'],['吵架題','朋友變有錢，該不該請客？'],['吵架題','曖昧期可以同時跟兩個人聊嗎？'],['吵架題','寧願很有錢但很忙，還是普通但很閒？']];
-/* 接在「不能」後面唸；不放停下來、回頭、喝水、看手機，路上要用 */
-const BAN=['說「真的假的」','說「笑死」','說「我跟你說」','說「為什麼」','說「等一下」','說「我沒醉」','說「好累」','說「好冷」','說「還有多遠」','說「不會吧」','說「我覺得」','說「隨便」','說「誰喝」','說「幾點了」','說英文','說髒話','說任何數字','說在場的人的名字','說任何食物','說任何地名','說任何顏色','問問題','道歉','說謝謝','唱歌或哼歌','摸頭髮','摸臉','拍手','比讚','比 YA','手插口袋','雙手抱胸','用手指人','點頭','搖頭','聳肩','翻白眼','拍別人的肩膀','勾別人的手','嘆氣','打哈欠','推眼鏡或揉眼睛','摀嘴笑','學別人講話','拉衣服或拉鍊','搓手取暖','伸懶腰','跟人擊掌'];
+/* 接在「不能」後面唸；只放聊天很容易犯、別人也引得出來的。不放停下來、回頭、喝水、看手機，路上要用 */
+const BAN=['說「我」','說「你」','說「他」','說「對」','說「好」','說「不要」','說「不是」','說「沒有」','說「有」','說「什麼」','說「為什麼」','說「真的」','說「然後」','說「不知道」','說「等一下」','說「笑死」','說「蛤」','說「喔」','說「欸」','說「誰」','說「喝」','說「酒」','說「走」','說「冷」','說「乾杯」','說任何一種酒名','說任何數字','說在場的人的名字','說任何食物','說英文','說髒話','說謝謝','問問題','笑出聲','摸頭','摸臉','摸鼻子','摸耳朵','拍手','比讚','揮手','點頭','搖頭','用手指人','手插口袋','碰到別人','跟人擊掌'];
 const ITO=['跨年夜會後悔的事（1 小事，100 大後悔）','想收到的新年禮物（1 還好，100 尖叫）','半夜吃的宵夜（1 清淡，100 罪惡）','前任傳來的訊息（1 沒感覺，100 崩潰）','老闆說的話（1 無害，100 想離職）','會讓你馬上回家的理由（1 弱，100 強）','無人島要帶的東西（1 沒用，100 救命）','超商最強商品（1 路人，100 神）','朋友借錢的理由（1 不借，100 馬上借）','尷尬的場面（1 微尷尬，100 想消失）','2027 的願望（1 簡單，100 不可能）','會被分手的行為（1 可原諒，100 立刻分）','KTV 點歌（1 冷場，100 全場合唱）','旅行會帶的東西（1 多餘，100 必備）','喝醉會做的事（1 可愛，100 要道歉）','台北的約會地點（1 分手，100 告白）','遲到的藉口（1 沒人信，100 馬上原諒）','半夜接到的電話（1 掛掉，100 立刻出門）','值得排隊的宵夜（1 不排，100 排一小時）','會被封鎖的行為（1 忍一下，100 馬上封鎖）','搭捷運遇到的怪事（1 普通，100 拍影片）','收到會想退貨的禮物（1 還能用，100 當場退）','下班後最想做的事（1 隨便，100 超想）','在群組傳錯的訊息（1 沒人發現，100 退群）'];
 const SPY=[['啤酒','調酒'],['7-11','全家'],['跨年','過年'],['煙火','仙女棒'],['小籠包','湯包'],['捷運','公車'],['前任','曖昧對象'],['泡麵','關東煮'],['主管','客戶'],['減肥','健身'],['威士忌','高粱'],['熬夜','失眠'],['火鍋','麻辣燙'],['約會','聚會'],['加班','出差'],['宿醉','感冒'],['奶茶','豆漿'],['計程車','Uber'],['情人節','聖誕節'],['Netflix','YouTube'],['珍珠','椰果'],['行李箱','後背包'],['鬧鐘','門鈴'],['KTV','演唱會']];
 const SAME=['吃火鍋：麻辣／清湯','跨年：看煙火／在家睡覺','寧可：沒手機一週／沒酒一年','超商：7-11／全家','醉了會：話變多／直接睡','訊息：已讀不回／不讀不回','中樂透：告訴大家／死不承認','寧可：早起一小時／晚睡一小時','吵架：馬上講開／冷戰','旅行：排滿行程／躺在飯店','香菜：愛／滾','披薩加鳳梨：可以／不行','寧可：永遠遲到／永遠早到一小時','朋友唱歌走音：提醒／錄下來','寧可：會讀心／會瞬間移動','宵夜：鹹酥雞／滷味','滷肉飯：加蛋／不加蛋','冬天：泡溫泉／吃火鍋','薪水：先存／先花','寧可：不能說謊／不能說真話','電影：進戲院／在家看','喜歡的人：先告白／等對方開口','寧可：全裸上班一天／全公司看你手機','荷包蛋：全熟／半熟','寧可：沒有冷氣／沒有網路','出國：日本／歐洲','朋友借錢：借／裝死','寧可：會飛／會隱形'];
@@ -153,10 +153,10 @@ const KNOW=['在場的人裡，{t} 最早認識誰？','{t} 跟你第一次見�
 const NEVER=['在捷運上睡過站','喝醉打電話給不該打的人','偷看過別人的手機','假裝生病請假','把訊息傳錯人','在路上認錯人還聊下去','一天喝超過三杯手搖','忘記好朋友的生日','偷偷喜歡過朋友喜歡的人','在 KTV 睡著','吃掉別人冰箱裡的東西','半夜傳訊息又收回','店員說慢用，我回「你也是」','為了不出門編理由','追劇追到天亮','在公共場所跌倒還裝沒事','封鎖過在場的人','把禮物轉送給別人','忘記自己把錢借給誰','喝到斷片','偷偷取消追蹤朋友','看電影看到睡著','假裝沒看到認識的人','又跑去聯絡前任','整個月一毛錢都沒存到','穿兩隻不一樣的襪子出門'];
 const TRUTH=['最近一次心動是什麼時候？','在場的人裡，你最晚才覺得合得來的是誰？','你現在最想傳訊息給誰？','今年對誰說過最後悔的話？','你最近一次說謊是說什麼？','手機裡最不想被看到的是哪個 App？','你最羨慕在場的誰？為什麼？','你偷偷討厭過在場的誰？','你做過最丟臉的告白是什麼？','你最近一次吃醋是為了什麼？','你有什麼事一直沒跟大家說？','今年你最想感謝誰？','你收過最爛的禮物是什麼？','你最常拿什麼理由拒絕出門？','你最怕別人知道你什麼？','如果只能帶在場一個人去旅行，你選誰？','你最近一次哭是為了什麼？','你最想刪掉哪一則貼文？','你最受不了在場誰的哪個習慣？','你花過最不值得的一筆錢是什麼？','你對誰的第一印象錯得最離譜？','你今年最想重來的一天是哪天？'];
 const THREE=['會飛的東西','台北的捷運站','超商的零食','周杰倫的歌','紅色的東西','跨年會說的話','火鍋料','會讓人遲到的理由','日本的城市','手搖飲的配料','冰箱裡的東西','卡通人物','會發出聲音的東西','罵人但不髒的話','宵夜','韓國明星','便利商店的服務','圓形的東西','夏天才會做的事','電影名字','會黏的東西','分手的理由','在廁所會做的事','跟貓有關的事'];
-const SONG=['告白氣球','小幸運','倒帶','戀愛ing','突然好想你','我難過','愛你','稻香','晴天','小情歌','離開地球表面','日不落','聽媽媽的話','志明與春嬌','恭喜恭喜','兩隻老虎','生日快樂歌','小星星','天黑黑','簡單愛','倔強','說好不哭','修煉愛情','你不是真正的快樂'];
+const SONG=['告白氣球','小幸運','倒帶','戀愛ing','突然好想你','我難過','愛你','稻香','晴天','小情歌','離開地球表面','日不落','聽媽媽的話','志明與春嬌','恭喜恭喜','兩隻老虎','生日快樂歌','小星星','天黑黑','簡單愛','倔強','說好不哭','修煉愛情','你不是真正的快樂','月亮代表我的心','朋友','海闊天空','江南','七里香','青花瓷','童話','雙截棍','新年快樂歌','Jingle Bells','火車快飛','妹妹背著洋娃娃'];
 const TABOO=[['珍珠奶茶','喝','茶','黑色'],['跨年煙火','101','看','倒數'],['悠遊卡','捷運','嗶','錢'],['鹹酥雞','炸','雞','宵夜'],['行動電源','手機','充電','沒電'],['夜市','吃','逛','晚上'],['颱風假','風','雨','上班'],['自拍','照片','手機','臉'],['機車','騎','安全帽','車'],['發票','中獎','買','號碼'],['泡麵','熱水','吃','三分鐘'],['貓','喵','動物','狗'],['地震','搖','跑','警報'],['溫泉','熱','泡','水'],['口香糖','嚼','吹','吃'],['計程車','黃色','車','司機'],['演唱會','歌手','票','唱'],['鬧鐘','起床','早上','吵'],['冷氣','熱','吹','夏天'],['宿醉','喝','酒','頭痛'],['麥當勞','漢堡','薯條','黃色'],['外送','餐','騎','送'],['雨傘','下雨','撐','濕'],['刮刮樂','錢','中','過年']];
 const TYPES={
- ban:{n:'禁語',c:'#ff6f86',r:['每人有一句話不能說，或一個動作不能做','只有別人知道，誰犯了就點他']},
+ ban:{n:'禁語',c:'#ff6f86',r:['每人有一句話不能說，或一個動作不能做','只有別人知道，故意引他犯，犯了就點他']},
  vote:{n:'誰最可能',c:'#ff9d5c',r:['看題目，數到三一起指人','被最多人指的記一次']},
  know:{n:'熟不熟',c:'#b4e66e',r:['抽一題，問你懂不懂朋友','答不出來就記一次']},
  task:{n:'秘密任務',c:'#ff9cc4',r:['偷偷讓目標中計','被抓包就算自己的']},
@@ -168,6 +168,7 @@ const TYPES={
  never:{n:'我從來沒有',c:'#8fd8ff',r:['看題目，做過的舉手','舉手的人記一次']},
  truth:{n:'真心話',c:'#ff9fa3',r:['抽到誰，誰老實回答','不敢說就記一次']},
  taboo:{n:'你說我猜',c:'#ffc48a',r:['形容一個詞，三個字眼不能說','說溜嘴或沒人猜到就記一次']},
+ hum:{n:'猜歌',c:'#d7ee6a',r:['一個人偷看歌名，只能哼，不能唱歌詞','沒人猜到，哼的人記一次']},
  three:{n:'五秒三個',c:'#a7e9c3',r:['五秒內說出三個','大家大聲倒數，卡住記一次']},
  sing:{n:'耳機唱歌',c:'#d9a8ff',r:['一個人戴耳機聽別首歌，同時唱指定的歌','猜不到，唱的和猜的都記一次'],k:3},
  cans:{n:'爆氣罐',c:'#ff8126',r:['輪流開一罐','開到爆的記一次'],k:1},
@@ -176,7 +177,7 @@ const TYPES={
  react:{n:'反應王',c:'#4fe58f',r:['變綠燈就按','偷跑的、較慢的一半，都記一次'],k:3},
  dice:{n:'二十一點',c:'#ff9163',r:['一直擲骰子，隨時收手','爆掉的、離 21 較遠的一半，都記一次'],k:3}};
 /* 第幾段路玩什麼 */
-const LEVELS=['ban','vote','task','same','chain','laugh','spy','seven','know','ban'];
+const LEVELS=['ban','vote','hum','same','chain','taboo','spy','ito','truth','know'];
 const ANSWER={clock:1,react:1,dice:1};
 
 /* ---------- 規則：全部是純函式，每支手機算出來都一樣 ---------- */
@@ -213,7 +214,7 @@ const ctx=s=>[s.seed,s.stop,s.re,s.alt,s.view,s.round].join('|');
 const hit=(s,n,k=1)=>{if(!s.cast.includes(n))return 0;let x=0;for(let i=0;i<k;i++)x+=1+Math.floor(rng(`${s.seed}|hit|${s.hits++}`)()*s.max);s.miss[n]=(s.miss[n]||0)+x;(s.got=s.got||[]).push({n,x,k});return x};
 const mark=(s,n)=>{s.g.got=hit(s,n);s.g.last=n};
 function setup(s){const now=typeAt(s);if(s.cur)s.pos[s.cur]=s.base+s.round+(s.g.skip||0)+1;s.cur=now;s.base=s.pos[now]||0;s.view='play';s.round=0;if(!s.keep)s.miss={};s.keep=false;s.drink={};s.force='';s.note='';const t=typeAt(s);
- s.g={cans:{open:{},turn:0},ito:{open:false,line:[]},ban:{c:{},feed:''},task:{c:{},feed:''},spy:{out:[],m:0},laugh:{c:0},know:{skip:0},truth:{skip:0},sing:{skip:0},taboo:{skip:0},three:{skip:0}}[t]||{};if(!s.used.includes(t))s.used.push(t)}
+ s.g={cans:{open:{},turn:0},ito:{open:false,line:[]},ban:{c:{},feed:''},task:{c:{},feed:''},spy:{out:[],m:0},laugh:{c:0},know:{skip:0},truth:{skip:0},sing:{skip:0},taboo:{skip:0},hum:{skip:0},three:{skip:0}}[t]||{};if(!s.used.includes(t))s.used.push(t)}
 function finish(s){s.drink={};s.cast.forEach(n=>{if(s.miss[n]>0)s.drink[n]=s.miss[n]});s.view='result'}
 /* 每站一罐，照口數比例分，總和剛好 100；沒人輸就平分。w 是 [名字, 口數] */
 function split(w){const t=w.reduce((a,q)=>a+q[1],0);if(!t)return w.length?split(w.map(q=>[q[0],1])):[];
@@ -318,7 +319,7 @@ const waiting=()=>ANSWER[typeAt(S)];
 /* 一支手機：有祕密的遊戲先照順序傳一輪，全部看完才開始 */
 const passAt=()=>L.pass&&L.pass.k===ctx(S)?L.pass.i:0;
 const passing=()=>solo()&&S.view==='play'&&PASS[typeAt(S)]&&passAt()<S.cast.length;
-function me(){if(!solo())return L.name;if(passing())return S.cast[passAt()];if(S.view==='play'){const t=typeAt(S);if(t==='sing'||t==='taboo')return star(S);if(t==='cans')return cur(S);if(waiting()){const a=answers();return live(S).find(n=>!(n in a))||L.me}}return S.cast.includes(L.me)?L.me:S.cast[0]||''}
+function me(){if(!solo())return L.name;if(passing())return S.cast[passAt()];if(S.view==='play'){const t=typeAt(S);if(['sing','taboo','hum'].includes(t))return star(S);if(t==='cans')return cur(S);if(waiting()){const a=answers();return live(S).find(n=>!(n in a))||L.me}}return S.cast.includes(L.me)?L.me:S.cast[0]||''}
 function act(type,o={}){const a={type,id:rand(6),k:ctx(S),at:Date.now(),...o},n=reduce(S,a);if(!n)return;n.by=L.cid;S=n;pend.push(a);save();if(room)room.pub('s',S);paint()}
 function take(o){
  if(o.v<S.v||(o.v===S.v&&(o.by<=S.by)))return;S={...blank(),...o};
@@ -428,6 +429,7 @@ const GAME={
  three(){return one(`${esc(star(S))} 快說`,'五秒內說出三個',nth(S,THREE,S.round+S.g.skip),'說出來了','卡住了')},
  sing(){const[a,b,c]=trio(S),x=me(),in2=x===a||x===b,l=(n,t)=>`<div class="mid">${av(n)}<p class="big role">${t}</p></div>`;return[`<div class="trio">${l(a,'點歌')}${l(b,'戴耳機唱')}${l(c,'猜')}</div>${in2?secret(solo()?'給點歌和唱的人看歌名':'只有點歌和唱的人能看')+btn('換一首','other','alt'):`<p class="table mid big">${x===c?'仔細聽，猜他在唱哪首':'看戲，不要講出答案'}</p>`}${judge2('猜到了','猜不到')}`,'']},
  taboo(){return act1('形容','詞和不能說的字')},
+ hum(){return act1('哼歌','歌名，只能哼')},
  never(){return shout('我從來沒有'+nth(S,NEVER,S.round),'做過的舉手，點舉手的人')},
  chain(){return[`<div class="mid"><p class="mute big">從 ${esc(order(S)[S.round%S.cast.length])} 開始接</p><p class="say huge">${nth(S,CHAIN,S.round)}</p></div>${faces('call')}${undo()}`,btn('換一題','skipq','alt')+arrive()]},
  seven(){return[`<div class="mid"><p class="mute big">從 ${esc(order(S)[S.round%S.cast.length])} 開始數</p><p class="say huge">1、2、3…</p><p class="big">7、14、17、21 都要拍手</p></div>${faces('call')}${undo()}`,arrive()]},
@@ -487,7 +489,7 @@ function paint(){
  syncMarks();showFx()}
 const settle=()=>{if(dirty)paint()};
 function bindHold(){const h=$('#hold');if(!h)return;const html=h.innerHTML,t=typeAt(S);
- const text=()=>{const x=me();if(!S.cast.includes(x))return'下一關開始加入';if(t==='ban'&&solo()&&!passing())return `${S.g.last}：不能${banWord(S,S.g.last)}`;if(t==='ban')return S.cast.filter(n=>n!==x).map(n=>`${n}：不能${banWord(S,n)}`).join('\n');if(t==='task')return mission(S,x).text;if(t==='sing')return nth(S,SONG,S.round+S.g.skip);if(t==='taboo'){const w=nth(S,TABOO,S.round+S.g.skip);return `${w[0]}\n不能說：${w.slice(1).join('、')}`}if(t==='spy'){const i=spyInfo(S);return x===i.who?i.words[1]:i.words[0]}return String(itoNum(S,x))};
+ const text=()=>{const x=me();if(!S.cast.includes(x))return'下一關開始加入';if(t==='ban'&&solo()&&!passing())return `${S.g.last}：不能${banWord(S,S.g.last)}`;if(t==='ban')return S.cast.filter(n=>n!==x).map(n=>`${n}：不能${banWord(S,n)}`).join('\n');if(t==='task')return mission(S,x).text;if(t==='sing'||t==='hum')return nth(S,SONG,S.round+S.g.skip);if(t==='taboo'){const w=nth(S,TABOO,S.round+S.g.skip);return `${w[0]}\n不能說：${w.slice(1).join('、')}`}if(t==='spy'){const i=spyInfo(S);return x===i.who?i.words[1]:i.words[0]}return String(itoNum(S,x))};
  const show=()=>{hold=true;h.classList.add('show');h.textContent=text();h.classList.toggle('tall',h.textContent.split('\n').length>3)},hide=()=>{if(!hold)return;hold=false;h.classList.remove('show','tall');h.innerHTML=html;settle()};
  h.onpointerdown=e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch{}show()};h.onpointerup=h.onpointercancel=hide;h.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();show()}};h.onkeyup=h.onblur=hide;h.oncontextmenu=e=>e.preventDefault()}
 const sure=(k,msg)=>{if(armed===k&&Date.now()-armedAt<2600){armed='';return true}armed=k;armedAt=Date.now();toast(msg);return false};
@@ -572,7 +574,7 @@ const A={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)A[b.dataset.act](b.dataset.v,b)});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.form==='join')return enter($('#code').value.trim().toUpperCase(),false);
- const v=$('#who').value.trim();if(!v)return;if(P[v])return toast('這個名字已經有了');if(people().length>=12)return toast('最多 12 人');P[v]={n:v,s:false,t:Date.now(),r:null};save();paint()});
+ const v=$('#who').value.trim();if(!v)return;if(P[v])return toast('這個名字已經有了');if(people().length>=12)return toast('最多 12 人');P[v]={n:v,s:false,t:Date.now(),r:null};$('#who').value='';save();paint()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(room)room.wake();if(L.mode!=='home')awake()}});
 addEventListener('online',()=>room&&room.wake());
 addEventListener('hashchange',()=>{if(L.mode==='home'){sig='';paint()}});

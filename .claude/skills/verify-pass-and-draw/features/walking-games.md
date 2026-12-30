@@ -26,5 +26,5 @@ Each of the ten legs has a game that runs until the group reaches the store. The
 ## Gotchas
 
 - With one phone, 禁語, 秘密任務, 誰是臥底 and 默契數字 first pass the phone round: `手機給 <name>`, `#hold`, `[data-act=passed]`. After a catch, `#hold` shows only the caught player's new item.
-- 禁語 appears twice. The second time deals other words.
+- No game repeats on the route. 秘密任務, 數七 and 不准笑 are only in the 換遊戲 list. In 猜歌 and 你說我猜 only the performer's phone has `#hold`.
 - Two people acting at the same moment is legitimate. One change may be replayed on top of the other.
