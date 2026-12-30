@@ -456,7 +456,7 @@ const BanDemo = () => (
     <Face x={550} y={330} i={3} size={130} />
     <Tag x={30} y={220} w={150} d={0.2}>英文</Tag>
     <Tag x={200} y={220} w={150} d={0.3}>摸頭</Tag>
-    <Tag x={370} y={220} w={150} d={0.4}>比讚</Tag>
+    <Tag x={370} y={220} w={150} d={0.4}>點頭</Tag>
     <Tag x={540} y={220} w={150} c={RED} ink="#ffffff" d={0.5}>？？</Tag>
     <Fx name="nye-up" delay={1.2} style={{ position: 'absolute', left: 40, top: 70, fontSize: 60, fontWeight: 900, lineHeight: 1.4 }}>「OK 啊，走！」</Fx>
     <Stamp x={24} y={340} d={2.1} />
