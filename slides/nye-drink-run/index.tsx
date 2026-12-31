@@ -104,7 +104,7 @@ const Fx = ({ children, name, delay = 0, dur = 0.7, ease = OUT, style }: FxProps
   const live = useContext(Live);
   const lead = useContext(Lead);
   return (
-    <div data-nye="" style={{ ...style, animation: live ? `${name} ${dur}s ${ease} ${lead + delay}s both` : undefined }}>
+    <div data-nye="" style={{ ...style, animation: live ? `${name} ${dur}s ${ease} ${lead + delay}s backwards` : undefined }}>
       {children}
     </div>
   );
@@ -252,7 +252,7 @@ const MapFrame = ({ src, children }: { src: string; children: ReactNode }) => (
 
 const Walk = ({ d, dur }: { d: string; dur: number }) => {
   const live = useContext(Live);
-  const timing = `${dur}s cubic-bezier(0.45, 0, 0.4, 1) ${ARRIVE + 0.3}s both`;
+  const timing = `${dur}s cubic-bezier(0.45, 0, 0.4, 1) ${ARRIVE + 0.3}s backwards`;
   return (
     <>
       <svg width="1680" height="600" viewBox="0 0 1680 600" aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0 }}>
@@ -770,11 +770,14 @@ const Slot = ({ i, live }: { i: number; live: boolean }) => {
   );
 };
 
-const street = (i: number) => `translate3d(${-i * 1920}px, 0, 0)`;
-const mid = (i: number) => `translate3d(${-i * MID}px, 0, 0)`;
-const far = (i: number) => `translate3d(${-i * FAR}px, 0, 0)`;
-const tower = (i: number) => `translate3d(${i === LAST ? 0 : 60}px, 0, 0) scale(${i === LAST ? 1.12 : 0.32 + i * 0.037})`;
-const crew = (i: number) => `translate3d(150px, 0, 0) scale(${i === LAST ? 1.15 : 1})`;
+// 2D transforms and no will-change on purpose: the thumbnail rail mounts many pages at once, and a
+// GPU layer per scenery strip per page runs iPhone Safari out of memory. The pan animation promotes
+// the layers it needs while it runs.
+const street = (i: number) => `translate(${-i * 1920}px, 0)`;
+const mid = (i: number) => `translate(${-i * MID}px, 0)`;
+const far = (i: number) => `translate(${-i * FAR}px, 0)`;
+const tower = (i: number) => `translate(${i === LAST ? 0 : 60}px, 0) scale(${i === LAST ? 1.12 : 0.32 + i * 0.037})`;
+const crew = (i: number) => `translate(150px, 0) scale(${i === LAST ? 1.15 : 1})`;
 
 const Street = ({ stop }: { stop: number }) => {
   const live = useIsActivePage();
@@ -811,13 +814,28 @@ const Street = ({ stop }: { stop: number }) => {
   const layer = (k: number) => (el: HTMLDivElement | null) => {
     layers.current[k] = el;
   };
-  const abs: CSSProperties = { position: 'absolute', left: 0, top: 0, willChange: 'transform' };
+  const abs: CSSProperties = { position: 'absolute', left: 0, top: 0 };
+
+  // Draw only the stretch of scenery this page can see, plus what the pan passes over.
+  const lo = Math.min(from, stop);
+  const span = Math.abs(from - stop);
+  const strip = (step: number) => {
+    const x = lo * step;
+    const w = 1920 + span * step;
+    return {
+      svg: { width: w, height: 900, viewBox: `${x} 0 ${w} 900` },
+      x,
+      sees: (b: { x: number; w: number }) => b.x < x + w && b.x + b.w > x,
+    };
+  };
+  const farStrip = strip(FAR);
+  const midStrip = strip(MID);
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: 'linear-gradient(var(--osd-bg) 0 35%, #2a1746 72%, #6b2550 84%)', color: 'var(--osd-text)', fontFamily: 'var(--osd-font-body)', fontWeight: 500, fontSize: 'var(--osd-size-body)', lineHeight: 1.5 }}>
       <div ref={layer(2)} style={{ ...abs, transform: far(stop) }}>
-        <svg width="4140" height="900" viewBox="0 0 4140 900" aria-hidden="true" style={{ display: 'block' }}>
-          {SKYLINE.map((b) => (
+        <svg {...farStrip.svg} aria-hidden="true" style={{ display: 'block', marginLeft: farStrip.x }}>
+          {SKYLINE.filter(farStrip.sees).map((b) => (
             <rect key={b.x} x={b.x} y={900 - b.h} width={b.w} height={b.h} fill="#25194a" />
           ))}
         </svg>
@@ -826,13 +844,13 @@ const Street = ({ stop }: { stop: number }) => {
         <Tower />
       </div>
       <div ref={layer(1)} style={{ ...abs, transform: mid(stop) }}>
-        <svg width="8500" height="900" viewBox="0 0 8500 900" aria-hidden="true" style={{ display: 'block', opacity: stop === LAST ? 0.55 : 0.8 }}>
+        <svg {...midStrip.svg} aria-hidden="true" style={{ display: 'block', marginLeft: midStrip.x, opacity: stop === LAST ? 0.55 : 0.8 }}>
           <defs>
             <pattern id={`nye-win-${stop}`} width="46" height="56" patternUnits="userSpaceOnUse">
               <rect x="12" y="14" width="20" height="26" fill="#ffd98a" opacity="0.2" />
             </pattern>
           </defs>
-          {BLOCKS.map((b) => (
+          {BLOCKS.filter(midStrip.sees).map((b) => (
             <g key={b.x}>
               <rect x={b.x} y={900 - b.h * 0.62} width={b.w} height={b.h * 0.62} fill="#131a3a" />
               <rect x={b.x} y={900 - b.h * 0.62} width={b.w} height={b.h * 0.62 - 90} fill={`url(#nye-win-${stop})`} />
