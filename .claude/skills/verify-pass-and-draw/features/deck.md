@@ -1,24 +1,22 @@
 # Slide deck
 
-An animated deck with the plan, two maps, a QR code, one page per leg, and a countdown.
+The plan for the party of 2026-12-31: two maps, a page per leg, and a countdown. It is kept as it was and is not published.
 
 ## Sub-features
 
-- `pages`, `match` with the game, `maps`, `finale`.
+- `pages`.
 
 ## How to get to it (user POV)
 
-- Open `/s/nye-drink-run`, press `F`, and use the arrow keys.
+- `pnpm dev`, open `/s/nye-drink-run`, press `F`, and use the arrow keys.
 
 ## Driving it with verify.mjs
 
-- **Pages.** `verify.mjs deck` opens every page full screen, waits for its animation, and captures it.
-- **Match.** It compares each leg page's store, game, and distance with `STOPS`, `LEVELS`, and `GAP` in the game.
+- **Pages.** `verify.mjs deck` opens every page full screen, waits for its animation, and captures it. `all` does not include it.
 - **Proof.** `deck-01` to the last page.
 
 ## Gotchas
 
+- It describes the version at the git tag `nye-2026`. Its stores, legs and can sharing are no longer in the game, so do not compare them.
 - The page count comes from `LAST` in `index.tsx`.
 - Animated pages loop, so a stamp may be mid-motion in a capture.
-- The Google Maps links are not opened by the script. After a route change, open them and compare the stops and distance.
-- `.github/build-site.sh` builds the published deck with the base path `/pass-and-draw/deck/`. The repo config has no base path.

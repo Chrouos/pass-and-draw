@@ -10,6 +10,6 @@ Run `verify.mjs doctor` first. Every recipe starts from a new room, so runs do n
 | Feature | File |
 | --- | --- |
 | Rooms, rejoin, one-phone mode | [rooms.md](rooms.md) |
-| Playing while walking, settling at the store | [walking-games.md](walking-games.md) |
-| Menu, changing game, stop-and-play games | [menu-and-extra-games.md](menu-and-extra-games.md) |
+| Playing a game, settling, ending | [playing.md](playing.md) |
+| Picking a game, amounts, the menu | [menu-and-extra-games.md](menu-and-extra-games.md) |
 | Slide deck | [deck.md](deck.md) |

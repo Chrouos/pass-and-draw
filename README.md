@@ -22,9 +22,9 @@ Then open the dev server and edit `slides/getting-started/index.tsx`, or create 
 ## 路過就抽
 
 - Phone game: `game/index.html`, live at https://chrouos.github.io/pass-and-draw/
-- Slides: `slides/nye-drink-run`, live at https://chrouos.github.io/pass-and-draw/deck/s/nye-drink-run
+- Slides: `slides/nye-drink-run`, kept from the 2026-12-31 party and not published. The game as played that night, with its store route, is the git tag `nye-2026`.
 
-Pushing to `main` publishes both. Check a change first with `node .claude/skills/verify-pass-and-draw/scripts/verify.mjs all`.
+Pushing to `main` publishes the game. Check a change first with `node .claude/skills/verify-pass-and-draw/scripts/verify.mjs all`.
 
 ## Authoring a slide
 

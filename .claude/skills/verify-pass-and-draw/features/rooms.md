@@ -5,14 +5,14 @@ Friends join one room from their own phones, or share a single phone.
 ## Sub-features
 
 - `create`, `join`, `wrong-code`, `empty-name`, `rejoin` after a reload, `solo` for one phone.
-- `share` the link, `remove` a friend, `soft` for 無酒精, `leave`.
+- `share` the link, `remove` a friend, `amt` for how much one loss is, `leave`.
 
 ## How to get to it (user POV)
 
 - Open the game, type a name, press 我來開房間, or type a 4-character code and press 進房間.
 - Open a shared `#r=CODE` link. The code is filled in.
 - Press 只有一支手機，輪流看.
-- In the lobby: 把房間傳給大家, 我不喝酒，換無酒精, or a friend's face twice to remove them. After the lobby the same is under ≡, then 邀請或移除朋友.
+- In the lobby: 把房間傳給大家, 無酒精 / 半口 / 一口 / 兩口 for yourself, or a friend's face twice to remove them. After the lobby the same is under ≡, then 邀請或移除朋友.
 - Press ≡, then 離開房間 twice.
 
 ## Driving it with verify.mjs
@@ -25,7 +25,7 @@ Friends join one room from their own phones, or share a single phone.
 - **Solo.** `[data-act=solo]`, add 12 names, play one leg.
 - **Share.** `[data-act=share]` hands a link to the system share sheet. The script replaces only that sheet, then a new phone joins with the link.
 - **Remove.** Close a phone, tap its face `[data-act=kick]` twice on another. One tap only warns. Every phone drops it.
-- **無酒精.** `[data-act=soft]` shows 無酒 on every phone. On the result screen that person is listed with 無酒精 and has no share of the can. With one phone, tap `[data-act=del]`: once sets it, twice removes the player.
+- **Amounts.** `[data-act=amt][data-v=0|0.5|1|2]` shows a badge on every phone. With one phone, tap a face `[data-act=who]` to set that person's amount or `[data-act=del]` to remove them.
 - **Leave.** `[data-act=leave]` twice returns to the home screen, and the others see one person fewer.
 - **Proof.** `game-01-home`, `game-02-lobby`, `game-e-*`, `game-c-soft*`, `game-c-kick-confirm`, `game-c-solo-soft`.
 
